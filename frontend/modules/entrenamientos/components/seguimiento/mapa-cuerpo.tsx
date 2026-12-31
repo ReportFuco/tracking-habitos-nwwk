@@ -52,6 +52,7 @@ function Figura({
   seleccionada,
   onSeleccionar,
   patron,
+  ajustado,
 }: {
   titulo: string
   formas: Record<string, string[]>
@@ -59,10 +60,11 @@ function Figura({
   seleccionada: string | null
   onSeleccionar: (codigo: string) => void
   patron: string
+  ajustado: boolean
 }) {
   return (
     <figure className="flex min-w-0 flex-1 flex-col items-center gap-2">
-      <svg viewBox="0 0 120 206" className="h-auto w-full max-w-[13rem]" role="group" aria-label={titulo}>
+      <svg viewBox="0 0 120 206" className={ajustado ? "min-h-0 w-full flex-1" : "h-auto w-full max-w-[13rem]"} role="group" aria-label={titulo}>
         <path d={CABEZA} style={{ fill: SILUETA }} />
         <path d={SILUETA_MEDIA} style={{ fill: SILUETA }} />
         <path d={SILUETA_MEDIA} transform={ESPEJO} style={{ fill: SILUETA }} />
@@ -83,7 +85,7 @@ function Figura({
             // Stroke siempre presente (transparente si no esta activa) para que el contorno
             // de la seleccion pueda aparecer con transicion en vez de saltar.
             stroke: activa ? "var(--foreground)" : "transparent",
-            strokeWidth: 1,
+            strokeWidth: ajustado ? 1.6 : 1,
             strokeLinejoin: "round",
             transition: "fill 400ms ease-out, stroke 200ms ease-out",
           })
@@ -123,7 +125,12 @@ function Figura({
           )
         })}
       </svg>
-      <figcaption className="font-label text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
+      <figcaption
+        className={cn(
+          "font-label text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground",
+          ajustado && "sr-only",
+        )}
+      >
         {titulo}
       </figcaption>
     </figure>
@@ -135,11 +142,14 @@ export function MapaCuerpo({
   seleccionada,
   onSeleccionar,
   className,
+  ajustado = false,
 }: {
   zonas: ZonaCarga[]
   seleccionada: string | null
   onSeleccionar: (codigo: string) => void
   className?: string
+  /** Ocupa el alto que le deje el contenedor en vez de crecer con el ancho. */
+  ajustado?: boolean
 }) {
   const patron = `carga-alto-${useId().replace(/:/g, "")}`
   const porCodigo = new Map(zonas.map((zona) => [zona.codigo, zona]))
@@ -168,7 +178,7 @@ export function MapaCuerpo({
           ))}
         </defs>
       </svg>
-      <div className="flex items-start justify-center gap-3 sm:gap-6">
+      <div className={cn("flex justify-center gap-3 sm:gap-6", ajustado ? "h-full items-stretch" : "items-start")}>
         <Figura
           titulo="Frente"
           formas={FRENTE}
@@ -176,6 +186,7 @@ export function MapaCuerpo({
           seleccionada={seleccionada}
           onSeleccionar={onSeleccionar}
           patron={patron}
+          ajustado={ajustado}
         />
         <Figura
           titulo="Espalda"
@@ -184,6 +195,7 @@ export function MapaCuerpo({
           seleccionada={seleccionada}
           onSeleccionar={onSeleccionar}
           patron={patron}
+          ajustado={ajustado}
         />
       </div>
     </div>
