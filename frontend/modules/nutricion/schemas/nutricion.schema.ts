@@ -10,7 +10,7 @@ export const consumoCreateSchema = z.object({
     .trim()
     .regex(
       /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/,
-      "La fecha debe tener formato valido"
+      "La fecha debe tener formato válido"
     ),
   tipo_comida: z.enum(TIPOS_COMIDA),
   observacion: z.string().trim().max(250).optional().or(z.literal("")),
@@ -23,7 +23,7 @@ export const consumoItemSchema = z
     nombre_alimento: z.string().trim().max(160).nullable(),
     cantidad_consumida: z.number().positive("La cantidad debe ser mayor a 0"),
     unidad_consumida: z.string().trim().min(1, "Indica una unidad"),
-    calorias: z.number().min(0, "Las calorias no pueden ser negativas").nullable(),
+    calorias: z.number().min(0, "Las calorías no pueden ser negativas").nullable(),
     proteinas: z.number().min(0).nullable(),
     carbohidratos: z.number().min(0).nullable(),
     grasas: z.number().min(0).nullable(),
@@ -32,18 +32,18 @@ export const consumoItemSchema = z
     message: "Elige un producto o escribe el alimento",
   })
   .refine((item) => item.id_producto !== null || item.calorias !== null, {
-    message: "Indica las calorias del alimento",
+    message: "Indica las calorías del alimento",
   })
 
 export const metaCreateSchema = z.object({
   fecha_inicio: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inicio invalida"),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inicio inválida"),
   fecha_fin: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha fin invalida"),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha fin inválida"),
   calorias_objetivo: z.number().positive("Debe ser mayor a 0"),
   proteinas_objetivo: z.number().positive("Debe ser mayor a 0"),
   carbohidratos_objetivo: z.number().positive("Debe ser mayor a 0"),
@@ -54,7 +54,7 @@ export const pesoCreateSchema = z.object({
   fecha_registro: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha invalida"),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida"),
   peso_kg: z.number().positive("El peso debe ser mayor a 0"),
 })
 

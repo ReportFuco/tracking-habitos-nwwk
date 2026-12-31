@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { campoDecimal } from "@/lib/decimal"
 import { useNutricion } from "@/modules/nutricion/hooks/useNutricion"
 import { metaCreateSchema } from "@/modules/nutricion/schemas/nutricion.schema"
 
@@ -115,7 +116,7 @@ export function MetasManager() {
 
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <MacroTile icon={Flame} label="kcal" value={metaActiva.calorias_objetivo} />
-            <MacroTile icon={Beef} label="proteina g" value={metaActiva.proteinas_objetivo} />
+            <MacroTile icon={Beef} label="proteína g" value={metaActiva.proteinas_objetivo} />
             <MacroTile icon={Wheat} label="carbos g" value={metaActiva.carbohidratos_objetivo} />
             <MacroTile icon={Droplet} label="grasas g" value={metaActiva.grasas_objetivo} />
           </div>
@@ -156,33 +157,29 @@ export function MetasManager() {
               onChange={(value) => setForm((prev) => ({ ...prev, fecha_fin: value }))}
             />
             <LabeledInput
-              label="Calorias (kcal)"
-              type="number"
-              inputMode="numeric"
+              label="Calorías (kcal)"
+              decimal
               placeholder="2200"
               value={form.calorias_objetivo}
               onChange={(value) => setForm((prev) => ({ ...prev, calorias_objetivo: value }))}
             />
             <LabeledInput
-              label="Proteinas (g)"
-              type="number"
-              inputMode="numeric"
+              label="Proteínas (g)"
+              decimal
               placeholder="160"
               value={form.proteinas_objetivo}
               onChange={(value) => setForm((prev) => ({ ...prev, proteinas_objetivo: value }))}
             />
             <LabeledInput
               label="Carbohidratos (g)"
-              type="number"
-              inputMode="numeric"
+              decimal
               placeholder="220"
               value={form.carbohidratos_objetivo}
               onChange={(value) => setForm((prev) => ({ ...prev, carbohidratos_objetivo: value }))}
             />
             <LabeledInput
               label="Grasas (g)"
-              type="number"
-              inputMode="numeric"
+              decimal
               placeholder="70"
               value={form.grasas_objetivo}
               onChange={(value) => setForm((prev) => ({ ...prev, grasas_objetivo: value }))}
@@ -215,7 +212,7 @@ export function MetasManager() {
           </div>
         ) : sortedMetas.length === 0 ? (
           <div className="rounded-2xl bg-[color:var(--surface-lowest)] p-5 text-sm text-muted-foreground shadow-[var(--shadow-airy)]">
-            Aun no tienes metas registradas.
+            Aún no tienes metas registradas.
           </div>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -231,7 +228,7 @@ export function MetasManager() {
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-semibold text-foreground">
-                          {meta.calorias_objetivo ?? "—"} kcal / dia
+                          {meta.calorias_objetivo ?? "—"} kcal / día
                         </p>
                         {activa ? (
                           <span
@@ -298,11 +295,13 @@ function LabeledInput({
   label,
   value,
   onChange,
+  decimal = false,
   ...props
 }: {
   label: string
   value: string
   onChange: (value: string) => void
+  decimal?: boolean
 } & Omit<React.ComponentProps<"input">, "value" | "onChange">) {
   return (
     <div className="space-y-1.5">
@@ -311,8 +310,9 @@ function LabeledInput({
       </label>
       <Input
         {...props}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
+        {...(decimal
+          ? campoDecimal(value, onChange)
+          : { value, onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value) })}
         className="h-12 rounded-lg border-0 bg-[color:var(--surface-variant)] px-4 shadow-none focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0"
       />
     </div>

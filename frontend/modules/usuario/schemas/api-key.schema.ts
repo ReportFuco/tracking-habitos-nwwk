@@ -35,7 +35,7 @@ export const apiKeyCreatedResponseSchema = apiKeyResponseSchema.extend({
 })
 
 export const apiKeyCreateSchema = z.object({
-  nombre: z.string().trim().min(1, "Ponle un nombre a la conexion.").max(80),
+  nombre: z.string().trim().min(1, "Ponle un nombre a la conexión.").max(80),
   scopes: z.array(z.enum(API_KEY_SCOPES)).min(1),
 })
 

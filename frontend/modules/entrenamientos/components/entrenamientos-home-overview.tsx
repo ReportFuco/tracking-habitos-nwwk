@@ -24,7 +24,7 @@ export function EntrenamientosHomeOverview() {
     .filter((entreno) => entreno.fin_at !== null)
     .sort((a, b) => b.inicio_at.localeCompare(a.inicio_at))[0]
   const historialDetalle = entrenosQuery.data
-    ? `${semana} ${semana === 1 ? "sesion" : "sesiones"} esta semana${ultimo ? ` · ultima el ${formatShortDate(ultimo.inicio_at)}` : ""}`
+    ? `${semana} ${semana === 1 ? "sesión" : "sesiones"} esta semana${ultimo ? ` · última el ${formatShortDate(ultimo.inicio_at)}` : ""}`
     : "Sesiones cerradas y sus series"
 
   return (
@@ -39,12 +39,12 @@ export function EntrenamientosHomeOverview() {
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-display text-lg leading-tight">
-              {entrenamientoActivo ? "Continuar sesion" : "Empezar entrenamiento"}
+              {entrenamientoActivo ? "Continuar sesión" : "Empezar entrenamiento"}
             </span>
             <span className="truncate text-xs opacity-85">
               {entrenamientoActivo
                 ? `En curso${entrenamientoActivo.nombre_gimnasio ? ` en ${entrenamientoActivo.nombre_gimnasio}` : ""}`
-                : "Abre la sesion y carga las series ahi mismo"}
+                : "Abre la sesión y carga las series ahí mismo"}
             </span>
           </span>
           <ChevronRight className="size-5 shrink-0 transition group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
@@ -57,7 +57,7 @@ export function EntrenamientosHomeOverview() {
             href="/app/entrenamientos/seguimiento"
             icon={Activity}
             title="Seguimiento"
-            detail="Carga por musculo y sugerencias"
+            detail="Carga por músculo y sugerencias"
             module="entrenamientos"
           />
           <MenuRow
@@ -71,7 +71,7 @@ export function EntrenamientosHomeOverview() {
             href="/app/entrenamientos/ejercicios"
             icon={Dumbbell}
             title="Ejercicios"
-            detail="Tecnica por musculo o equipo"
+            detail="Técnica por músculo o equipo"
             module="entrenamientos"
           />
           <MenuRow

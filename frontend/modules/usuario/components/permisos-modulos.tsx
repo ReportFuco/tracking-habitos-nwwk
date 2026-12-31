@@ -52,7 +52,7 @@ export const describirPermisos = (permisos: Permisos, disponibles?: Modulo[]): s
         ? `${modulo.nombre}: ${modulo.lectura} y ${modulo.escritura}.`
         : `${modulo.nombre}: ${modulo.lectura}, sin cambiar nada.`,
     )
-  return partes.length > 0 ? partes.join(" ") : "Elige al menos un modulo."
+  return partes.length > 0 ? partes.join(" ") : "Elige al menos un módulo."
 }
 
 export function PermisosModulos({

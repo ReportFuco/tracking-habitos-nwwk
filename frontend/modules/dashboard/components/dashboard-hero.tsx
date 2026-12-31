@@ -87,7 +87,7 @@ export function DashboardHero() {
         {tendencia.length > 0 ? (
           <ColumnChart
             tone="hero"
-            label="Gasto de los ultimos seis meses"
+            label="Gasto de los últimos seis meses"
             height={110}
             series={[{ key: "gasto", label: "Gasto", color: "var(--hero-bar)" }]}
             currentColor="var(--hero-accent)"

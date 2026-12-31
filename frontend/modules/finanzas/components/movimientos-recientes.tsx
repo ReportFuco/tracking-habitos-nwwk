@@ -37,7 +37,7 @@ export function MovimientosRecientes({ limit = 5 }: { limit?: number }) {
           ))}
         </div>
       ) : recientes.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Todavia no hay movimientos.</p>
+        <p className="text-sm text-muted-foreground">Todavía no hay movimientos.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border rounded-xl bg-[color:var(--surface-lowest)] shadow-[var(--shadow-airy)]">
           {recientes.map((movimiento) => {
@@ -68,7 +68,7 @@ export function MovimientosRecientes({ limit = 5 }: { limit?: number }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold capitalize">
-                      {movimiento.descripcion || movimiento.categoria || "Sin categoria"}
+                      {movimiento.descripcion || movimiento.categoria || "Sin categoría"}
                     </span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {[movimiento.descripcion ? movimiento.categoria : null, movimiento.nombre_cuenta, formatShortDate(movimiento.created_at)]

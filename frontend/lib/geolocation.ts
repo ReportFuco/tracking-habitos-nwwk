@@ -11,28 +11,28 @@ export const getGeolocationErrorMessage = (error: unknown) => {
     if (error instanceof Error) {
       return error.message
     }
-    return "Error desconocido al obtener geolocalizacion"
+    return "Error desconocido al obtener geolocalización"
   }
 
   if (geolocationError.code === 1) {
-    return "Permiso de ubicacion denegado por el usuario"
+    return "Permiso de ubicación denegado por el usuario"
   }
 
   if (geolocationError.code === 2) {
-    return "La ubicacion no esta disponible"
+    return "La ubicación no está disponible"
   }
 
   if (geolocationError.code === 3) {
-    return "Tiempo de espera agotado al obtener ubicacion"
+    return "Tiempo de espera agotado al obtener ubicación"
   }
 
-  return geolocationError.message || "Error al obtener ubicacion"
+  return geolocationError.message || "Error al obtener ubicación"
 }
 
 export const obtenerUbicacion = (): Promise<UbicacionUsuario> => {
   return new Promise((resolve, reject) => {
     if (typeof window === "undefined" || !navigator.geolocation) {
-      reject(new Error("Geolocalizacion no soportada por este navegador"))
+      reject(new Error("Geolocalización no soportada por este navegador"))
       return
     }
 

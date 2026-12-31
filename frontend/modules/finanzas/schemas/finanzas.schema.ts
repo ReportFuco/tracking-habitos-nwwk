@@ -37,7 +37,7 @@ export const movimientoCreateSchema = z
       .trim()
       .regex(
         /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/,
-        "La fecha debe tener formato valido"
+        "La fecha debe tener formato válido"
       )
       .optional()
       .or(z.literal("")),
@@ -49,7 +49,7 @@ export const movimientoCreateSchema = z
       context.addIssue({
         code: "custom",
         path: ["en_lugar_compra"],
-        message: "La ubicacion del lugar de compra solo aplica a gastos",
+        message: "La ubicación del lugar de compra solo aplica a gastos",
       })
     }
 
@@ -57,7 +57,7 @@ export const movimientoCreateSchema = z
       context.addIssue({
         code: "custom",
         path: ["en_lugar_compra"],
-        message: "Primero permite capturar la ubicacion del lugar de compra",
+        message: "Primero permite capturar la ubicación del lugar de compra",
       })
     }
 
@@ -65,7 +65,7 @@ export const movimientoCreateSchema = z
       context.addIssue({
         code: "custom",
         path: ["en_lugar_compra"],
-        message: "La ubicacion requiere confirmar que estas en el lugar de compra",
+        message: "La ubicación requiere confirmar que estás en el lugar de compra",
       })
     }
   })

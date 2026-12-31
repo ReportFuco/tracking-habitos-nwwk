@@ -305,14 +305,14 @@ export function EjerciciosCatalogo() {
               value={busqueda}
               onChange={(evento) => setBusqueda(evento.target.value)}
               placeholder="Buscar ejercicio o equipo..."
-              aria-label="Buscar en el catalogo de ejercicios"
+              aria-label="Buscar en el catálogo de ejercicios"
               className="h-13 w-full rounded-3xl border-0 bg-surface-variant pr-11 pl-11 [&::-webkit-search-cancel-button]:hidden text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:ring-2 focus:ring-ring sm:text-sm"
             />
             {busqueda ? (
               <button
                 type="button"
                 onClick={() => setBusqueda("")}
-                aria-label="Limpiar busqueda"
+                aria-label="Limpiar búsqueda"
                 className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:text-foreground"
               >
                 <X className="size-4" aria-hidden />
@@ -367,7 +367,7 @@ export function EjerciciosCatalogo() {
             {subcategorias.length > 0 ? (
               <div
                 className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6"
-                aria-label="Filtrar por zona del musculo"
+                aria-label="Filtrar por zona del músculo"
               >
                 <Chip activo={idSubcategoria === null} onClick={() => setIdSubcategoria(null)}>
                   Toda la zona
@@ -438,7 +438,7 @@ export function EjerciciosCatalogo() {
       ) : ejercicios.length === 0 ? (
         <div className="rounded-2xl bg-surface-lowest p-8 text-center shadow-(--shadow-airy)">
           <p className="text-sm text-muted-foreground">
-            No hay ejercicios que coincidan con la busqueda.
+            No hay ejercicios que coincidan con la búsqueda.
           </p>
           {hayFiltros ? (
             <Button variant="ghost" className="mt-3 min-h-11" onClick={limpiarFiltros}>

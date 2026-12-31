@@ -7,7 +7,7 @@ export default function UsuariosPage() {
     <div className="flex flex-col gap-6">
       <ContextNav
         crumbs={[
-          { label: "Administracion", href: "/administrador" },
+          { label: "Administración", href: "/administrador" },
           { label: "Usuarios" },
         ]}
       />

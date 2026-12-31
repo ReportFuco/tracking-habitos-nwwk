@@ -63,7 +63,7 @@ export function NotificacionesSettings() {
   const desactivarDispositivo = async () => {
     const { ok, status: next } = await device.deactivate()
     if (next) setStatus(next)
-    if (ok) toast.success("Este dispositivo ya no recibira avisos")
+    if (ok) toast.success("Este dispositivo ya no recibirá avisos")
   }
 
   const cambiarGastos = async (activo: boolean) => {
@@ -72,7 +72,7 @@ export function NotificacionesSettings() {
     const next = await guardar({ expense_reminders_enabled: activo, expense_reminder_time: hora })
     if (next && activo) {
       toast.success(`Te recordaremos tus gastos a las ${next.expense_reminder_time}`, {
-        description: "Solo si ese dia todavia no anotas ninguno.",
+        description: "Solo si ese día todavía no anotas ninguno.",
       })
     }
   }
@@ -106,7 +106,7 @@ export function NotificacionesSettings() {
       className="rounded-2xl bg-[color:var(--surface-lowest)] p-4 shadow-[var(--shadow-airy)] sm:p-5"
     >
       <p className="text-sm text-muted-foreground">
-        Recordatorios en tu telefono, aunque la app este cerrada.
+        Recordatorios en tu teléfono, aunque la app este cerrada.
       </p>
 
       <div className="mt-4">
@@ -117,16 +117,16 @@ export function NotificacionesSettings() {
         ) : device.requiresInstall ? (
           <Aviso icon={<Smartphone className="size-4" />}>
             En iPhone primero instala la app: en Safari toca Compartir → Agregar a inicio y
-            abrela desde ese icono.
+            ábrela desde ese icono.
           </Aviso>
         ) : device.permission === "denied" ? (
           <Aviso icon={<BellOff className="size-4" />}>
-            Bloqueaste los avisos. Puedes habilitarlos en la configuracion de notificaciones
+            Bloqueaste los avisos. Puedes habilitarlos en la configuración de notificaciones
             del sistema.
           </Aviso>
         ) : sinServidor ? (
           <Aviso icon={<BellOff className="size-4" />}>
-            Las notificaciones aun no estan habilitadas en el servidor.
+            Las notificaciones aún no están habilitadas en el servidor.
           </Aviso>
         ) : (
           <div className="flex items-center justify-between gap-3 rounded-xl bg-[color:var(--surface-low)] p-3">
@@ -163,7 +163,7 @@ export function NotificacionesSettings() {
             <Preferencia
               id="pref-gastos"
               titulo="Recordatorio de gastos"
-              descripcion="Si a esta hora no has anotado ningun gasto del dia, te avisamos."
+              descripcion="Si a esta hora no has anotado ningún gasto del día, te avisamos."
               activo={status.expense_reminders_enabled}
               disabled={bloqueado || guardando || device.busy}
               onChange={cambiarGastos}
@@ -184,7 +184,7 @@ export function NotificacionesSettings() {
             <Preferencia
               id="pref-metas"
               titulo="Metas de gasto"
-              descripcion="Al llegar al 80% y al pasarte de tu meta semanal, del tope del dia o de un presupuesto, y el resumen del domingo a las 20:00. Solo si fijaste una meta."
+              descripcion="Al llegar al 80% y al pasarte de tu meta semanal, del tope del día o de un presupuesto, y el resumen del domingo a las 20:00. Solo si fijaste una meta."
               activo={status.budget_alerts_enabled}
               disabled={bloqueado || guardando || device.busy}
               onChange={cambiarMetas}

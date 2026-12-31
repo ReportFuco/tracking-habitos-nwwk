@@ -29,7 +29,7 @@ const accentChip = {
 const MODULE_BLOCKS = [
   { label: "Finanzas", detail: "Cuentas y gastos", fill: "--module-finanzas-fill", on: "--module-finanzas-on" },
   { label: "Fuerza", detail: "Series y cargas", fill: "--module-entrenamientos-fill", on: "--module-entrenamientos-on" },
-  { label: "Nutricion", detail: "Comidas y peso", fill: "--module-nutricion-fill", on: "--module-nutricion-on" },
+  { label: "Nutrición", detail: "Comidas y peso", fill: "--module-nutricion-fill", on: "--module-nutricion-on" },
   { label: "Compras", detail: "Productos y precios", fill: "--module-compras-fill", on: "--module-compras-on" },
 ]
 
@@ -88,7 +88,7 @@ export function AuthShell({
             <p className="max-w-md text-lg leading-7 text-[color:var(--sidebar-muted)]">{description}</p>
           </div>
 
-          <ul className="grid grid-cols-4 gap-2" aria-label="Modulos de la app">
+          <ul className="grid grid-cols-4 gap-2" aria-label="Módulos de la app">
             {MODULE_BLOCKS.map((block) => (
               <li
                 key={block.label}
@@ -109,7 +109,7 @@ export function AuthShell({
             {secondaryCta ? (
               <div className="mt-6 flex flex-col gap-3 rounded-xl bg-[color:var(--surface-low)] px-4 py-4 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:rounded-2xl">
                 <p className="text-sm text-muted-foreground">
-                  {secondaryCta.description ?? "Continuar con otra opcion de acceso"}
+                  {secondaryCta.description ?? "Continuar con otra opción de acceso"}
                 </p>
                 <Link
                   href={secondaryCta.href}

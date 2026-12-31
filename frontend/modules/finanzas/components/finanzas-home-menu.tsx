@@ -50,7 +50,7 @@ export function FinanzasHomeMenu() {
           />
           <MenuRow href="/app/finanzas/deudas" icon={HandCoins} title="Deudas" detail="Lo que debes y lo que te deben" module="finanzas" />
           <MenuRow href="/app/finanzas/cuentas" icon={Landmark} title="Cuentas" detail={saldos.conSaldo > 0 ? `Disponible ${formatCLP(saldos.disponible)}` : "Bancos, tarjetas y efectivo"} module="finanzas" />
-          <MenuRow href="/app/finanzas/categorias" icon={Tags} title="Categorias" detail="Como agrupas tus gastos" module="finanzas" />
+          <MenuRow href="/app/finanzas/categorias" icon={Tags} title="Categorías" detail="Cómo agrupas tus gastos" module="finanzas" />
         </MenuList>
       </MenuGroup>
     </>

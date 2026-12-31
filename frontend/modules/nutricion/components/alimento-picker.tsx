@@ -76,8 +76,8 @@ function tablasVigentes(tablas: TablaNutricionalResponse[]) {
 }
 
 function describirPorcion(tabla: Pick<TablaCalculo, "calorias" | "porcion_cantidad" | "porcion_unidad">) {
-  if (tabla.calorias === null) return "Sin calorias en la tabla"
-  const porcion = tabla.porcion_cantidad ? `${tabla.porcion_cantidad} ${tabla.porcion_unidad ?? ""}`.trim() : "porcion"
+  if (tabla.calorias === null) return "Sin calorías en la tabla"
+  const porcion = tabla.porcion_cantidad ? `${tabla.porcion_cantidad} ${tabla.porcion_unidad ?? ""}`.trim() : "porción"
   return `${formatearKcal(tabla.calorias)} kcal por ${porcion}`
 }
 
@@ -155,7 +155,7 @@ export function AlimentoPicker({
           resultado = await NutricionAPI.guardarTablaCodigoBarra(codigo)
           void queryClient.invalidateQueries({ queryKey: queryKeys.nutricion.tablas })
           toast.success("Tabla nutricional guardada", {
-            description: `${resultado.nombre} ya tiene sus calorias en el catalogo.`,
+            description: `${resultado.nombre} ya tiene sus calorías en el catálogo.`,
           })
         } catch {
           // Se sigue con los datos de Open Food Facts solo para esta comida.
@@ -172,11 +172,11 @@ export function AlimentoPicker({
       }
       if (resultado.calorias === null) {
         toast.info(`${resultado.nombre} no tiene tabla nutricional`, {
-          description: "Se anota, pero no suma calorias.",
+          description: "Se anota, pero no suma calorías.",
         })
       }
     } catch (error) {
-      toast.error("No encontramos ese codigo", {
+      toast.error("No encontramos ese código", {
         description: getFriendlyErrorMessage(error),
       })
       setModo("libre")
@@ -234,14 +234,14 @@ export function AlimentoPicker({
     if (modo === "catalogo") {
       candidato = candidatoCatalogo()
       if (candidato.id_producto === null && !candidato.nombre_alimento) {
-        toast.error("Elige un producto o escanea su codigo")
+        toast.error("Elige un producto o escanea su código")
         return
       }
       if (escaneado?.fuente_nutricional === "openfoodfacts" && candidato.calorias === null) {
-        toast.error("Con esa unidad no se pueden calcular las calorias", {
+        toast.error("Con esa unidad no se pueden calcular las calorías", {
           description: escaneado.contenido_neto
-            ? "Anotalo en gramos, mililitros o unidades."
-            : "Anotalo en gramos o mililitros: no sabemos cuanto trae el envase.",
+            ? "Anótalo en gramos, mililitros o unidades."
+            : "Anótalo en gramos o mililitros: no sabemos cuánto trae el envase.",
         })
         return
       }
@@ -300,7 +300,7 @@ export function AlimentoPicker({
           onClick={() => setEscanerAbierto(true)}
           disabled={buscandoCodigo}
           className="h-full rounded-lg px-3"
-          aria-label="Escanear codigo de barras"
+          aria-label="Escanear código de barras"
         >
           <ScanBarcode className="size-4" />
           <span className="text-xs">{buscandoCodigo ? "Buscando..." : "Escanear"}</span>
@@ -316,7 +316,7 @@ export function AlimentoPicker({
                 {[escaneado.marca, describirPorcion(escaneado)].filter(Boolean).join(" · ")}
               </p>
               {escaneado.fuente_nutricional === "openfoodfacts" ? (
-                <p className="mt-0.5 text-[11px] text-muted-foreground">Calorias de Open Food Facts</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">Calorías de Open Food Facts</p>
               ) : null}
             </div>
             <button
@@ -340,7 +340,7 @@ export function AlimentoPicker({
             placeholder="Busca un producto"
             title="Producto"
             searchPlaceholder="Buscar producto..."
-            emptyMessage="Ningun producto con tabla nutricional coincide. Prueba escaneando su codigo."
+            emptyMessage="Ningún producto con tabla nutricional coincide. Prueba escaneando su código."
           />
         )
       ) : (
@@ -367,8 +367,8 @@ export function AlimentoPicker({
 
       {modo === "libre" ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Input inputMode="decimal" placeholder="kcal *" aria-label="Calorias" value={kcal} onChange={(e) => setKcal(e.target.value)} className={inputClass} />
-          <Input inputMode="decimal" placeholder="Prot. g" aria-label="Proteinas" value={proteinas} onChange={(e) => setProteinas(e.target.value)} className={inputClass} />
+          <Input inputMode="decimal" placeholder="kcal *" aria-label="Calorías" value={kcal} onChange={(e) => setKcal(e.target.value)} className={inputClass} />
+          <Input inputMode="decimal" placeholder="Prot. g" aria-label="Proteínas" value={proteinas} onChange={(e) => setProteinas(e.target.value)} className={inputClass} />
           <Input inputMode="decimal" placeholder="Carbos g" aria-label="Carbohidratos" value={carbos} onChange={(e) => setCarbos(e.target.value)} className={inputClass} />
           <Input inputMode="decimal" placeholder="Grasas g" aria-label="Grasas" value={grasas} onChange={(e) => setGrasas(e.target.value)} className={inputClass} />
         </div>

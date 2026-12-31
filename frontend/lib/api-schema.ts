@@ -32,7 +32,7 @@ export class ApiSchemaError extends Error {
     const detalle = issues
       .map((issue) => `${issue.path || "(raiz)"}: ${issue.message}`)
       .join("; ")
-    super(`Respuesta invalida de ${endpoint} (${detalle})`)
+    super(`Respuesta inválida de ${endpoint} (${detalle})`)
     this.name = "ApiSchemaError"
     this.endpoint = endpoint
     this.issues = issues

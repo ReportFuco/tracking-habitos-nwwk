@@ -7,14 +7,14 @@ export default function TablasNutricionalesPage() {
     <div className="flex flex-col gap-6">
       <ContextNav
         crumbs={[
-          { label: "Administracion", href: "/administrador" },
+          { label: "Administración", href: "/administrador" },
           { label: "Tablas nutricionales" },
         ]}
       />
       <PageHeader
-        eyebrow="Nutricion maestra"
+        eyebrow="Nutrición maestra"
         title="Tablas nutricionales"
-        description="Perfil de calorias y macros por porcion de cada producto."
+        description="Perfil de calorías y macros por porción de cada producto."
       />
       <TablasAdminManager />
     </div>

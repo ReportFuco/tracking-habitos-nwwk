@@ -143,7 +143,7 @@ export const bloquearEnCola = (id: string, bloqueo: string, conflicto: boolean) 
 /** El registro no se pudo enviar todavia, pero sigue guardado: no es un rechazo. */
 export class EnvioRetenidoError extends Error {
   constructor() {
-    super("Guardado en este dispositivo; se enviara mas tarde.")
+    super("Guardado en este dispositivo; se enviará más tarde.")
     this.name = "EnvioRetenidoError"
   }
 }

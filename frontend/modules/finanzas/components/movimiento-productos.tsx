@@ -31,7 +31,7 @@ export function MovimientoProductos({ movimiento }: { movimiento: MovimientoResp
   if (movimiento.pendiente_sincronizacion) {
     return (
       <section className="rounded-2xl bg-[color:var(--surface-lowest)] p-4 text-sm text-muted-foreground shadow-[var(--shadow-airy)]">
-        Podras detallar los productos cuando este gasto se sincronice.
+        Podrás detallar los productos cuando este gasto se sincronice.
       </section>
     )
   }
@@ -58,7 +58,7 @@ export function MovimientoProductos({ movimiento }: { movimiento: MovimientoResp
       {items.length === 0 ? (
         <div className="flex flex-col items-start gap-3">
           <p className="text-sm text-muted-foreground">
-            Anota que compraste en este gasto. Con el tiempo veras cuanto pagas por cada producto.
+            Anota que compraste en este gasto. Con el tiempo verás cuanto pagas por cada producto.
           </p>
           <Button type="button" onClick={() => setAgregando(true)}>
             <ShoppingBasket className="size-4" aria-hidden />
@@ -187,7 +187,7 @@ function EditarItemDialog({
       <DialogContent className="p-4 sm:max-w-sm sm:p-6">
         <DialogHeader className="pr-6 text-left">
           <DialogTitle className="truncate">{item.nombre_producto}</DialogTitle>
-          <DialogDescription>Corrige la cantidad o el precio. Deja el precio vacio si no lo sabes.</DialogDescription>
+          <DialogDescription>Corrige la cantidad o el precio. Deja el precio vacío si no lo sabes.</DialogDescription>
         </DialogHeader>
         <form onSubmit={guardar} noValidate className="flex flex-col gap-4">
           <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-2">

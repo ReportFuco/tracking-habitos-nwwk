@@ -8,13 +8,13 @@ export default function CategoriasPage() {
     <div className="flex flex-col gap-6">
       <ContextNav
         crumbs={[
-          { label: "Administracion", href: "/administrador" },
-          { label: "Categorias" },
+          { label: "Administración", href: "/administrador" },
+          { label: "Categorías" },
         ]}
       />
       <PageHeader
         eyebrow="Finanzas maestras"
-        title="Categorias"
+        title="Categorías"
         description="Las que ven todos los usuarios. Cada usuario puede sumar las suyas desde Finanzas."
       />
 

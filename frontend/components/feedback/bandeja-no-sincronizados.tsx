@@ -44,7 +44,7 @@ export function BandejaNoSincronizados<TPayload>({
     if (!resultado.ok) {
       toast.error("Sigue sin sincronizar", { description: resultado.message })
     } else if (resultado.queued) {
-      toast("Quedo en cola", { description: "Se enviara cuando vuelva la conexion." })
+      toast("Quedó en cola", { description: "Se enviará cuando vuelva la conexión." })
     }
   }
 

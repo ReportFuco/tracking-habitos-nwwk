@@ -5,7 +5,7 @@ import { EjercicioMedia } from "@/modules/entrenamientos/components/ejercicio-me
 import type { EjercicioResponse } from "@/modules/entrenamientos/types/entrenamientos"
 
 export const describirGrupo = (ejercicio: EjercicioResponse) => {
-  const musculo = ejercicio.musculo_nombre ?? ejercicio.tipo ?? "Sin musculo"
+  const musculo = ejercicio.musculo_nombre ?? ejercicio.tipo ?? "Sin músculo"
   const subcategoria = ejercicio.subcategoria_nombre
 
   if (!subcategoria || subcategoria.toLowerCase() === "general") {

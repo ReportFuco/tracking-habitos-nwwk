@@ -33,7 +33,7 @@ export function SearchableCombobox({
   value,
   onChange,
   options,
-  placeholder = "Selecciona una opcion",
+  placeholder = "Selecciona una opción",
   title,
   emptyMessage = "Sin resultados",
   disabled = false,
@@ -121,7 +121,7 @@ export function SearchableCombobox({
         {selected && allowClear && !disabledState ? (
           <span
             role="button"
-            aria-label="Limpiar seleccion"
+            aria-label="Limpiar selección"
             tabIndex={0}
             onClick={handleClear}
             onKeyDown={(event) => {

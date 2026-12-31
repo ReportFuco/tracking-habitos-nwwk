@@ -80,7 +80,7 @@ export const serializePushSubscription = (
   const p256dh = subscription.getKey("p256dh")
   const auth = subscription.getKey("auth")
   if (!p256dh || !auth) {
-    throw new Error("Safari no entrego las llaves de la suscripcion Push.")
+    throw new Error("Safari no entregó las llaves de la suscripción Push.")
   }
   return {
     endpoint: subscription.endpoint,

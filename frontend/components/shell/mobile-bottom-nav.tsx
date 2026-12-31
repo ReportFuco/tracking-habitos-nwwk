@@ -46,7 +46,7 @@ export function MobileBottomNav({ items, preferredOrder, className }: MobileBott
 
   return (
     <nav
-      aria-label="Navegacion principal"
+      aria-label="Navegación principal"
       className={cn(
         "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-2 pb-[calc(env(safe-area-inset-bottom)+0.55rem)] pt-2 lg:hidden",
         className,

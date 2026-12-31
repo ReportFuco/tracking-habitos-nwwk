@@ -391,7 +391,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.875rem 1rem 0.875rem 1.25rem;
+  padding: 0.875rem 3rem 0.875rem 1.25rem;
   border-radius: var(--radius-2xl);
   background: var(--surface-lowest);
   color: var(--foreground);
@@ -483,12 +483,14 @@
   font-weight: 500;
 }
 
-[data-sonner-toast] .app-toast__close {
+/* data-styled: sin el, ganan las reglas de sonner y la X queda cortada arriba a la izquierda. */
+[data-sonner-toast][data-styled="true"] .app-toast__close[data-close-button] {
   position: absolute;
-  top: 0.55rem;
-  right: 0.55rem;
-  width: 1.35rem;
-  height: 1.35rem;
+  top: 0.45rem;
+  right: 0.45rem;
+  left: auto;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 999px;
   border: 0;
   background: var(--surface-variant);
@@ -497,7 +499,7 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-[data-sonner-toast] .app-toast__close:hover {
+[data-sonner-toast][data-styled="true"]:hover .app-toast__close[data-close-button]:hover {
   background: var(--surface-low);
   color: var(--foreground);
 }

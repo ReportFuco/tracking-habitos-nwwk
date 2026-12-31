@@ -8,14 +8,14 @@ export default function BancosPage() {
     <div className="flex flex-col gap-6">
       <ContextNav
         crumbs={[
-          { label: "Administracion", href: "/administrador" },
+          { label: "Administración", href: "/administrador" },
           { label: "Bancos" },
         ]}
       />
       <PageHeader
         eyebrow="Finanzas maestras"
         title="Bancos"
-        description="Crea, edita y elimina los bancos del catalogo maestro."
+        description="Crea, edita y elimina los bancos del catálogo maestro."
       />
 
       <FinanzasProvider>

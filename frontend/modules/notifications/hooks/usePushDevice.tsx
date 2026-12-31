@@ -67,7 +67,7 @@ export function usePushDevice() {
   /** Pide permiso y suscribe este dispositivo. Los errores ya se avisan con un toast. */
   const activate = useCallback(async (): Promise<PushResult> => {
     if (!config?.vapid_public_key) {
-      toast.error("Las notificaciones aun no estan configuradas")
+      toast.error("Las notificaciones aún no están configuradas")
       return FAILED
     }
     setBusy(true)

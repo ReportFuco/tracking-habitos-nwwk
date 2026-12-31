@@ -81,12 +81,12 @@ export function ModuleBlocks() {
   const fuerza = entrenosQuery.isError
     ? { value: "—", detail: "Sin datos por ahora" }
     : {
-        value: entrenosQuery.data ? `${semana.length} ${semana.length === 1 ? "sesion" : "sesiones"}` : null,
+        value: entrenosQuery.data ? `${semana.length} ${semana.length === 1 ? "sesión" : "sesiones"}` : null,
         detail: enCurso
           ? "Entreno en curso"
           : ultimo
-            ? `Ultimo: ${formatShortDate(ultimo.inicio_at)}`
-            : "Aun sin entrenos",
+            ? `Último: ${formatShortDate(ultimo.inicio_at)}`
+            : "Aún sin entrenos",
       }
 
   const pesos = [...(pesosQuery.data ?? [])].sort((a, b) => b.fecha_registro.localeCompare(a.fecha_registro))
@@ -111,7 +111,7 @@ export function ModuleBlocks() {
       }
 
   return (
-    <section aria-label="Modulos" className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+    <section aria-label="Módulos" className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
       <ModuleBlock module="finanzas" href="/app/finanzas" icon={Wallet} title="Gastado" {...finanzas} />
       <ModuleBlock
         module="entrenamientos"

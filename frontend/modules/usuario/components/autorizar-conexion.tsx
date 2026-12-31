@@ -46,7 +46,7 @@ export function AutorizarConexion() {
 
   useEffect(() => {
     if (!token) {
-      const timer = setTimeout(() => setEstado({ fase: "error", mensaje: "Falta la solicitud de conexion." }), 0)
+      const timer = setTimeout(() => setEstado({ fase: "error", mensaje: "Falta la solicitud de conexión." }), 0)
       return () => clearTimeout(timer)
     }
     let vigente = true
@@ -73,7 +73,7 @@ export function AutorizarConexion() {
       setEstado({ fase: "saliendo", host: estado.solicitud.redirect_host })
       window.location.assign(url)
     } catch (err) {
-      toast.error("No pudimos completar la conexion", { description: getFriendlyErrorMessage(err) })
+      toast.error("No pudimos completar la conexión", { description: getFriendlyErrorMessage(err) })
       setEnviando(false)
     }
   }
@@ -82,8 +82,8 @@ export function AutorizarConexion() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 sm:gap-6">
       <PageHeader
         eyebrow="Conexiones con IA"
-        title="Autorizar conexion"
-        description="Una aplicacion pide acceso a tus datos en Ritmo."
+        title="Autorizar conexión"
+        description="Una aplicación pide acceso a tus datos en Ritmo."
       />
 
       {estado.fase === "cargando" ? (
@@ -94,7 +94,7 @@ export function AutorizarConexion() {
         <FormPanel eyebrow="No se pudo continuar">
           <p className="text-sm text-[color:var(--destructive)]">{estado.mensaje}</p>
           <p className="mt-3 text-sm text-muted-foreground">
-            Vuelve a iniciar la conexion desde tu asistente. Tus conexiones estan en{" "}
+            Vuelve a iniciar la conexión desde tu asistente. Tus conexiones están en{" "}
             <Link href="/app/perfil/conexiones" className="font-semibold underline underline-offset-4">
               Perfil → Conexiones con IA
             </Link>
@@ -112,15 +112,15 @@ export function AutorizarConexion() {
       {estado.fase === "lista" ? (
         <FormPanel
           eyebrow="Solicitud de acceso"
-          title={`${estado.solicitud.cliente_nombre ?? "Una aplicacion"} quiere conectarse`}
-          description={`Si apruebas, volveras a ${estado.solicitud.redirect_host} y la aplicacion podra usar tus datos con los permisos que elijas.`}
+          title={`${estado.solicitud.cliente_nombre ?? "Una aplicación"} quiere conectarse`}
+          description={`Si apruebas, volverás a ${estado.solicitud.redirect_host} y la aplicación podrá usar tus datos con los permisos que elijas.`}
         >
           <div className="space-y-5">
             <div className="flex gap-3 rounded-lg bg-[color:var(--surface-low)] p-3 sm:p-4">
               <ShieldCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
               <p className="text-sm leading-6">
-                El nombre lo declara la propia aplicacion. Aprueba solo si tu iniciaste esta conexion y
-                confias en <span className="font-semibold">{estado.solicitud.redirect_host}</span>.
+                El nombre lo declara la propia aplicación. Aprueba solo si tú iniciaste esta conexión y
+                confías en <span className="font-semibold">{estado.solicitud.redirect_host}</span>.
               </p>
             </div>
 

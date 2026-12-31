@@ -1,5 +1,6 @@
 "use client"
 
+import { campoDecimal } from "@/lib/decimal"
 import { Pencil, Trash2 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -131,7 +132,7 @@ export function TablasAdminManager() {
 
   const handleSubmit = async () => {
     if (!isValid(form)) {
-      toast.error("Producto, porcion y macros principales son requeridos")
+      toast.error("Producto, porción y macros principales son requeridos")
       return
     }
     try {
@@ -146,7 +147,7 @@ export function TablasAdminManager() {
       }
     } catch (err) {
       if (err instanceof InvalidNumericInputError) {
-        toast.error("Revisa los valores numericos", { description: err.message })
+        toast.error("Revisa los valores numéricos", { description: err.message })
       } else {
         toast.error("No se pudo guardar la tabla")
       }
@@ -177,27 +178,27 @@ export function TablasAdminManager() {
               disabled={isEditing}
             />
           </FieldGroup>
-          <FieldGroup label="Porcion">
+          <FieldGroup label="Porción">
             <div className="grid grid-cols-2 gap-2">
-              <EditorialInput type="number" placeholder="30" value={form.porcion_cantidad} onChange={(e) => set({ porcion_cantidad: e.target.value })} />
+              <EditorialInput placeholder="30" {...campoDecimal(form.porcion_cantidad, (porcion_cantidad) => set({ porcion_cantidad }))} />
               <EditorialInput placeholder="g, ml..." value={form.porcion_unidad} onChange={(e) => set({ porcion_unidad: e.target.value })} />
             </div>
           </FieldGroup>
-          <FieldGroup label="Calorias (kcal)">
-            <EditorialInput type="number" placeholder="120" value={form.calorias} onChange={(e) => set({ calorias: e.target.value })} />
+          <FieldGroup label="Calorías (kcal)">
+            <EditorialInput placeholder="120" {...campoDecimal(form.calorias, (calorias) => set({ calorias }))} />
           </FieldGroup>
           <FieldGroup label="Macros principales">
             <div className="grid grid-cols-3 gap-2">
-              <EditorialInput type="number" placeholder="Prot. (g)" value={form.proteinas} onChange={(e) => set({ proteinas: e.target.value })} />
-              <EditorialInput type="number" placeholder="Carbos (g)" value={form.carbohidratos} onChange={(e) => set({ carbohidratos: e.target.value })} />
-              <EditorialInput type="number" placeholder="Grasas (g)" value={form.grasas} onChange={(e) => set({ grasas: e.target.value })} />
+              <EditorialInput placeholder="Prot. (g)" {...campoDecimal(form.proteinas, (proteinas) => set({ proteinas }))} />
+              <EditorialInput placeholder="Carbos (g)" {...campoDecimal(form.carbohidratos, (carbohidratos) => set({ carbohidratos }))} />
+              <EditorialInput placeholder="Grasas (g)" {...campoDecimal(form.grasas, (grasas) => set({ grasas }))} />
             </div>
           </FieldGroup>
           <FieldGroup label="Opcionales">
             <div className="grid grid-cols-3 gap-2">
-              <EditorialInput type="number" placeholder="Azuc. (g)" value={form.azucares} onChange={(e) => set({ azucares: e.target.value })} />
-              <EditorialInput type="number" placeholder="Sodio (mg)" value={form.sodio} onChange={(e) => set({ sodio: e.target.value })} />
-              <EditorialInput type="number" placeholder="Fibra (g)" value={form.fibra} onChange={(e) => set({ fibra: e.target.value })} />
+              <EditorialInput placeholder="Azuc. (g)" {...campoDecimal(form.azucares, (azucares) => set({ azucares }))} />
+              <EditorialInput placeholder="Sodio (mg)" {...campoDecimal(form.sodio, (sodio) => set({ sodio }))} />
+              <EditorialInput placeholder="Fibra (g)" {...campoDecimal(form.fibra, (fibra) => set({ fibra }))} />
             </div>
           </FieldGroup>
           <FormSubmitBar>
@@ -211,7 +212,7 @@ export function TablasAdminManager() {
         </div>
       </FormPanel>
 
-      <FormPanel eyebrow="Catalogo">
+      <FormPanel eyebrow="Catálogo">
         {loading ? (
           <p className="text-sm text-muted-foreground">Cargando...</p>
         ) : tablas.length === 0 ? (
@@ -221,7 +222,7 @@ export function TablasAdminManager() {
             <TableHeader>
               <TableRow>
                 <TableHead>Producto</TableHead>
-                <TableHead>Porcion · Macros</TableHead>
+                <TableHead>Porción · Macros</TableHead>
                 <TableHead className="w-20 text-right" />
               </TableRow>
             </TableHeader>

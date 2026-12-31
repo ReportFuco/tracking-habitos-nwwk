@@ -30,12 +30,12 @@ export function CategoriasManager() {
       : await crearCategoria({ nombre: formValue.trim(), por_defecto: true })
     setSubmitting(false)
     if (result.ok) {
-      toast.success(isEditing ? "Categoria actualizada" : "Categoria creada")
+      toast.success(isEditing ? "Categoría actualizada" : "Categoría creada")
       setFormValue("")
       setEditingId(null)
       return
     }
-    toast.error("No se pudo guardar la categoria", { description: result.message })
+    toast.error("No se pudo guardar la categoría", { description: result.message })
   }
 
   const handleDelete = async (idCategoria: number) => {
@@ -43,29 +43,29 @@ export function CategoriasManager() {
     const result = await eliminarCategoria(idCategoria)
     if (!result.ok) {
       setSubmitting(false)
-      toast.error("No se pudo eliminar la categoria", { description: result.message })
+      toast.error("No se pudo eliminar la categoría", { description: result.message })
       return
     }
     const { data = [] } = await todasQuery.refetch()
     setSubmitting(false)
     toast.success(
       data.some((categoria) => categoria.id_categoria === idCategoria)
-        ? "Categoria archivada: tiene movimientos"
-        : "Categoria eliminada",
+        ? "Categoría archivada: tiene movimientos"
+        : "Categoría eliminada",
     )
   }
 
   const handleRestore = async (idCategoria: number) => {
     const result = await editarCategoria(idCategoria, { activo: true })
-    if (!result.ok) toast.error("No se pudo restaurar la categoria", { description: result.message })
+    if (!result.ok) toast.error("No se pudo restaurar la categoría", { description: result.message })
   }
 
   return (
-    <FormPanel eyebrow="Categorias por defecto">
+    <FormPanel eyebrow="Categorías por defecto">
       <div className="space-y-5">
         <div className="flex gap-2">
           <EditorialInput
-            placeholder={isEditing ? "Nuevo nombre de categoria" : "Nombre de la categoria"}
+            placeholder={isEditing ? "Nuevo nombre de categoría" : "Nombre de la categoría"}
             value={formValue}
             onChange={(e) => setFormValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && void handleSubmit()}
@@ -83,13 +83,13 @@ export function CategoriasManager() {
 
         {porDefecto.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {todasQuery.isLoading ? "Cargando..." : "No hay categorias registradas."}
+            {todasQuery.isLoading ? "Cargando..." : "No hay categorías registradas."}
           </p>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Categoria</TableHead>
+                <TableHead>Categoría</TableHead>
                 <TableHead className="w-20 text-right" />
               </TableRow>
             </TableHeader>

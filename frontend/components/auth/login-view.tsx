@@ -30,7 +30,7 @@ export function LoginView() {
 
     if (!parsed.success) {
       toast.error("Revisa el formulario", {
-        description: parsed.error.issues[0]?.message ?? "Completa los datos para iniciar sesion.",
+        description: parsed.error.issues[0]?.message ?? "Completa los datos para iniciar sesión.",
       })
       return
     }
@@ -40,7 +40,7 @@ export function LoginView() {
 
     if (result.ok) {
       setLoginForm(initialLogin)
-      toast.success("Sesion iniciada", {
+      toast.success("Sesión iniciada", {
         description: "Bienvenido de nuevo.",
       })
       setRedirecting(true)
@@ -54,7 +54,7 @@ export function LoginView() {
       return
     }
 
-    toast.error("No pudimos iniciar sesion", {
+    toast.error("No pudimos iniciar sesión", {
       description: result.message,
     })
   }
@@ -75,7 +75,7 @@ export function LoginView() {
         secondaryCta={isAuthenticated ? undefined : {
           href: "/register",
           label: "Crear cuenta",
-          description: "Si aun no tienes cuenta, puedes registrarte desde aqui.",
+          description: "Si aún no tienes cuenta, puedes registrarte desde aquí.",
         }}
       >
         {isAuthenticated ? (
@@ -98,10 +98,17 @@ export function LoginView() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <label className="font-label text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
+              <label htmlFor="login-usuario" className="font-label text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
                 Usuario o email
               </label>
               <Input
+                id="login-usuario"
+                name="username"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="next"
                 value={loginForm.username}
                 onChange={(event) =>
                   setLoginForm((prev) => ({ ...prev, username: event.target.value }))
@@ -112,13 +119,14 @@ export function LoginView() {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <label className="font-label text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
-                  Password
-                </label>
-                <span className="text-xs text-muted-foreground">Minimo 6 caracteres</span>
-              </div>
+              <label htmlFor="login-clave" className="font-label text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
+                Clave
+              </label>
               <Input
+                id="login-clave"
+                name="password"
+                autoComplete="current-password"
+                enterKeyHint="go"
                 type="password"
                 value={loginForm.password}
                 onChange={(event) =>

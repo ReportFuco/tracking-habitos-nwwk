@@ -43,7 +43,7 @@ export function RegisterView() {
     if (result.ok) {
       setRegisterForm(initialRegister)
       toast.success("Usuario registrado", {
-        description: "Tu cuenta fue creada correctamente. Ahora puedes iniciar sesion.",
+        description: "Tu cuenta fue creada correctamente. Ahora puedes iniciar sesión.",
       })
       router.push("/login")
       return
@@ -58,11 +58,11 @@ export function RegisterView() {
     <AuthShell
       eyebrow="Registro"
       title="Empieza tu ritmo."
-      description="Una cuenta para llevar finanzas, fuerza, nutricion y compras en el mismo lugar."
+      description="Una cuenta para llevar finanzas, fuerza, nutrición y compras en el mismo lugar."
       accent="brick"
       secondaryCta={isAuthenticated ? undefined : {
         href: "/login",
-        label: "Ir a login",
+        label: "Ir a entrar",
         description: "Si ya tienes cuenta, puedes volver a la pantalla de acceso.",
       }}
     >
@@ -80,7 +80,7 @@ export function RegisterView() {
               Crear cuenta
             </h2>
             <p className="hidden max-w-md text-sm leading-6 text-muted-foreground sm:block">
-              Despues de crearla entras con tu usuario y clave.
+              Después de crearla entras con tu usuario y clave.
             </p>
           </div>
 
@@ -116,7 +116,7 @@ export function RegisterView() {
 
             <div className="space-y-2">
               <label className="font-label text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
-                Username
+                Usuario
               </label>
               <Input
                 value={registerForm.username}
@@ -146,7 +146,7 @@ export function RegisterView() {
             <div className="grid gap-4 sm:grid-cols-[0.9fr_1.1fr]">
               <div className="space-y-2">
                 <label className="font-label text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
-                  Telefono
+                  Teléfono
                 </label>
                 <Input
                   value={registerForm.telefono}
@@ -160,7 +160,7 @@ export function RegisterView() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
                   <label className="font-label text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground">
-                    Password
+                    Clave
                   </label>
                   <span className="text-xs text-muted-foreground">Entre 6 y 20 caracteres</span>
                 </div>
@@ -184,12 +184,12 @@ export function RegisterView() {
 
           <div className="hidden items-center justify-between rounded-2xl bg-[color:var(--surface-low)] px-4 py-4 sm:flex">
             <div>
-              <p className="text-sm font-medium text-foreground">Ya tienes acceso?</p>
+              <p className="text-sm font-medium text-foreground">¿Ya tienes acceso?</p>
               <p className="text-sm text-muted-foreground">Entra con tu usuario y clave.</p>
             </div>
             <Button asChild variant="ghost" className="rounded-sm px-3">
               <Link href="/login">
-                Iniciar sesion
+                Iniciar sesión
                 <ArrowRight className="size-4" />
               </Link>
             </Button>

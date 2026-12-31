@@ -15,15 +15,15 @@ const modules = [
   {
     key: "entrenamientos",
     title: "Fuerza",
-    description: "Cada serie con su carga y repeticiones, incluso sin senal en el gimnasio.",
+    description: "Cada serie con su carga y repeticiones, incluso sin señal en el gimnasio.",
     icon: Dumbbell,
     sample: "3 sesiones",
     sampleLabel: "esta semana",
   },
   {
     key: "nutricion",
-    title: "Nutricion",
-    description: "Comidas, metas y peso para ver la tendencia, no solo el dia.",
+    title: "Nutrición",
+    description: "Comidas, metas y peso para ver la tendencia, no solo el día.",
     icon: Apple,
     sample: "78,4 kg",
     sampleLabel: "ultimo registro",
@@ -70,8 +70,8 @@ export default function Home() {
             {BRAND.tagline}
           </h1>
           <p className="max-w-lg text-base text-muted-foreground sm:text-lg">
-            Finanzas, fuerza, nutricion y compras en una sola app. Registras en segundos desde el
-            telefono y ves como va tu mes de un vistazo.
+            Finanzas, fuerza, nutrición y compras en una sola app. Registras en segundos desde el
+            teléfono y ves como va tu mes de un vistazo.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
@@ -116,7 +116,7 @@ export default function Home() {
       <section className="bg-[color:var(--sidebar)] px-4 py-14 text-[color:var(--sidebar-foreground)] sm:px-10 sm:py-20">
         <div className="mx-auto w-full max-w-6xl">
           <h2 className="max-w-2xl font-display text-3xl leading-[1.02] text-balance sm:text-5xl">
-            Cuatro areas. Un color cada una.
+            Cuatro áreas. Un color cada una.
           </h2>
           <div className="mt-10 grid gap-px bg-[color:var(--sidebar-border)] sm:grid-cols-2 lg:grid-cols-4">
             {modules.map((item) => (
@@ -133,7 +133,7 @@ export default function Home() {
       <footer className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:px-10">
         <BrandMark size="sm" />
         <Link href="/login" className="font-semibold hover:text-foreground">
-          Iniciar sesion
+          Iniciar sesión
         </Link>
       </footer>
     </main>

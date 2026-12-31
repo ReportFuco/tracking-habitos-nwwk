@@ -52,7 +52,7 @@ export const userNavSections: NavSection[] = [
         moduleOn: "var(--module-entrenamientos-on)",
       },
       {
-        label: "Nutricion",
+        label: "Nutrición",
         href: "/app/nutricion",
         icon: Apple,
         moduleColor: "var(--module-nutricion)",
@@ -78,11 +78,11 @@ export const adminNavSections: NavSection[] = [
     title: "Finanzas maestras",
     items: [
       { label: "Bancos", href: "/administrador/finanzas/bancos", icon: Building2 },
-      { label: "Categorias", href: "/administrador/finanzas/categorias", icon: Tag },
+      { label: "Categorías", href: "/administrador/finanzas/categorias", icon: Tag },
     ],
   },
   {
-    title: "Catalogo",
+    title: "Catálogo",
     items: [
       { label: "Marcas", href: "/administrador/marcas", icon: Tag },
       { label: "Productos", href: "/administrador/productos", icon: Package },
@@ -107,7 +107,7 @@ export const adminBottomNavItems: NavItem[] = [
   { label: "Usuarios", href: "/administrador/usuarios", icon: Users },
   { label: "Finanzas", href: "/administrador/finanzas/bancos", icon: Building2, activePrefix: "/administrador/finanzas" },
   {
-    label: "Catalogo",
+    label: "Catálogo",
     href: "/administrador/marcas",
     icon: Package,
     activePrefix: ["/administrador/marcas", "/administrador/productos", "/administrador/tablas-nutricionales"],

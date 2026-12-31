@@ -67,7 +67,7 @@ export function SeguimientoView() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div
             role="radiogroup"
-            aria-label="Periodo"
+            aria-label="Período"
             className="grid grid-cols-2 gap-1 rounded-xl bg-[color:var(--surface-low)] p-1 sm:w-80"
           >
             {(
@@ -180,7 +180,7 @@ export function SeguimientoView() {
           </h2>
           {trabajadas.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">
-              No hay series de trabajo en este periodo.
+              No hay series de trabajo en este período.
             </p>
           ) : (
             <ul className="mt-3 divide-y divide-border">

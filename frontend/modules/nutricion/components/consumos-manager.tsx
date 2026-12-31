@@ -146,7 +146,7 @@ export function ConsumosManager({ abrirFormulario = false }: { abrirFormulario?:
             />
           </LabeledField>
 
-          <LabeledField label="Que comiste" className="mt-4">
+          <LabeledField label="Qué comiste" className="mt-4">
             {alimentos.length > 0 ? (
               <ul className="mb-2 flex flex-col gap-1.5">
                 {alimentos.map((alimento, index) => (
@@ -158,7 +158,7 @@ export function ConsumosManager({ abrirFormulario = false }: { abrirFormulario?:
                       <p className="truncate text-sm font-medium text-foreground">{alimento.nombre}</p>
                       <p className="text-xs text-muted-foreground">
                         {formatCantidad(alimento.item)} ·{" "}
-                        {alimento.calorias !== null ? `${formatearKcal(alimento.calorias)} kcal` : "sin calorias"}
+                        {alimento.calorias !== null ? `${formatearKcal(alimento.calorias)} kcal` : "sin calorías"}
                       </p>
                     </div>
                     <button
@@ -176,7 +176,7 @@ export function ConsumosManager({ abrirFormulario = false }: { abrirFormulario?:
             <AlimentoPicker onAgregar={(alimento) => setAlimentos((prev) => [...prev, alimento])} />
           </LabeledField>
 
-          <LabeledField label="Observacion" className="mt-3">
+          <LabeledField label="Observación" className="mt-3">
             <Input
               placeholder="Opcional"
               value={form.observacion}
@@ -211,7 +211,7 @@ export function ConsumosManager({ abrirFormulario = false }: { abrirFormulario?:
           </div>
         ) : grouped.length === 0 ? (
           <div className="rounded-2xl bg-[color:var(--surface-lowest)] p-5 text-sm text-muted-foreground shadow-[var(--shadow-airy)]">
-            Aun no tienes comidas registradas.
+            Aún no tienes comidas registradas.
           </div>
         ) : (
           grouped.map(([day, items]) => {
@@ -280,7 +280,7 @@ function ComidaCard({ consumo, onDelete }: { consumo: ConsumoResponse; onDelete:
               <span className="text-xs text-muted-foreground">{formatHora(consumo.fecha_consumo)}</span>
             </div>
             <p className="mt-1 text-sm font-semibold text-foreground">
-              {consumo.total_calorias !== null ? `${formatearKcal(consumo.total_calorias)} kcal` : "Sin calorias"}
+              {consumo.total_calorias !== null ? `${formatearKcal(consumo.total_calorias)} kcal` : "Sin calorías"}
             </p>
             {consumo.observacion ? <p className="mt-1 text-xs text-muted-foreground">{consumo.observacion}</p> : null}
           </div>

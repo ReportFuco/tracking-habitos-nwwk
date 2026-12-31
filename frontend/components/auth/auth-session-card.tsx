@@ -26,8 +26,8 @@ export function AuthSessionCard({
   return (
     <div className="space-y-5">
       <div className="space-y-1">
-        <h2 className="font-display text-2xl text-foreground sm:text-3xl">Ya estas dentro</h2>
-        <p className="text-sm text-muted-foreground">Tienes una sesion activa en este dispositivo.</p>
+        <h2 className="font-display text-2xl text-foreground sm:text-3xl">Ya estás dentro</h2>
+        <p className="text-sm text-muted-foreground">Tienes una sesión activa en este dispositivo.</p>
       </div>
 
       <div className="flex items-center gap-3 rounded-xl bg-[color:var(--surface-low)] p-3">
@@ -83,7 +83,7 @@ export function AuthSessionCard({
           disabled={submitting}
         >
           <LogOut className="size-4" />
-          {submitting ? "Cerrando..." : "Cerrar sesion"}
+          {submitting ? "Cerrando..." : "Cerrar sesión"}
         </Button>
       </div>
     </div>

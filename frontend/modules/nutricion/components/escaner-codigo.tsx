@@ -36,8 +36,8 @@ export function EscanerCodigo({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-3 p-4 sm:p-5">
-        <DialogTitle>Escanear codigo de barras</DialogTitle>
-        <DialogDescription>Apunta la camara al codigo del envase.</DialogDescription>
+        <DialogTitle>Escanear código de barras</DialogTitle>
+        <DialogDescription>Apunta la cámara al código del envase.</DialogDescription>
 
         {/* El contenido del dialogo se desmonta al cerrar: la camara se apaga con el. */}
         <Camara onCodigo={onCodigo} />
@@ -45,8 +45,8 @@ export function EscanerCodigo({
         <form onSubmit={enviarManual} className="grid grid-cols-[1fr_auto] gap-2">
           <Input
             inputMode="numeric"
-            placeholder="O escribe el numero"
-            aria-label="Codigo de barras"
+            placeholder="O escribe el número"
+            aria-label="Código de barras"
             value={manual}
             onChange={(event) => setManual(event.target.value)}
             className="h-11 rounded-lg border-0 bg-[color:var(--surface-variant)] px-4 shadow-none"
@@ -126,8 +126,8 @@ function Camara({ onCodigo }: { onCodigo: (codigo: string) => void }) {
       ) : (
         <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground">
           {estado === "iniciando"
-            ? "Abriendo la camara..."
-            : "No pudimos usar la camara. Revisa el permiso o escribe el numero."}
+            ? "Abriendo la cámara..."
+            : "No pudimos usar la cámara. Revisa el permiso o escribe el número."}
         </p>
       )}
     </div>

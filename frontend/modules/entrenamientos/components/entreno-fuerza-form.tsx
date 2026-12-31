@@ -29,7 +29,7 @@ const steps = [
   },
   {
     index: "02",
-    title: "Abre la sesion",
+    title: "Abre la sesión",
     description: "El entrenamiento queda activo y listo para empezar.",
   },
   {
@@ -59,7 +59,7 @@ export function EntrenoFuerzaFormCard() {
 
     if (!parsed.success) {
       toast.error("Revisa el formulario", {
-        description: parsed.error.issues[0]?.message ?? "Selecciona un gimnasio valido.",
+        description: parsed.error.issues[0]?.message ?? "Selecciona un gimnasio válido.",
       })
       return
     }
@@ -74,7 +74,7 @@ export function EntrenoFuerzaFormCard() {
       toast.success(result.queued ? "Entrenamiento guardado en el teléfono" : "Entrenamiento activo", {
         description: result.queued
           ? "Ya puedes registrar series; se sube solo cuando haya buena señal."
-          : "La sesion ya quedo abierta para registrar series.",
+          : "La sesión ya quedo abierta para registrar series.",
       })
       router.push("/app/entrenamientos/activo")
       return
@@ -99,14 +99,14 @@ export function EntrenoFuerzaFormCard() {
           {entrenamientoActivo ? (
             <div className="rounded-xl bg-[color:var(--surface-low)] p-4 sm:rounded-2xl sm:p-5">
               <p className="font-label text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground sm:text-[0.72rem] sm:tracking-[0.24em]">
-                Sesion activa
+                Sesión activa
               </p>
               <h3 className="mt-2 text-lg font-semibold tracking-tight text-foreground sm:mt-3 sm:text-2xl">
                 Ya tienes un entrenamiento en curso.
               </h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground sm:mt-3">
-                Tu sesion actual ya esta asociada a {entrenamientoActivo.nombre_gimnasio ?? "un gimnasio"}.
-                Desde aqui te llevamos al espacio donde se registran las series.
+                Tu sesión actual ya está asociada a {entrenamientoActivo.nombre_gimnasio ?? "un gimnasio"}.
+                Desde aquí te llevamos al espacio donde se registran las series.
               </p>
               <Button
                 asChild
@@ -122,7 +122,7 @@ export function EntrenoFuerzaFormCard() {
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
               <FieldGroup
                 label="Gimnasio"
-                hint={availableGimnasios.length ? "Contexto de la sesion" : "Sin opciones activas"}
+                hint={availableGimnasios.length ? "Contexto de la sesión" : "Sin opciones activas"}
               >
                 <SearchableCombobox
                   value={form.id_gimnasio}
@@ -136,10 +136,10 @@ export function EntrenoFuerzaFormCard() {
                 />
               </FieldGroup>
 
-              <FieldGroup label="Observacion" hint="Opcional">
+              <FieldGroup label="Observación" hint="Opcional">
                 <textarea
                   className={textareaClassName}
-                  placeholder="Ej: enfasis en torso, energia media, tecnica limpia..."
+                  placeholder="Ej: énfasis en torso, energía media, técnica limpia..."
                   value={form.observacion}
                   onChange={(event) => setForm((prev) => ({ ...prev, observacion: event.target.value }))}
                 />
@@ -151,7 +151,7 @@ export function EntrenoFuerzaFormCard() {
                   disabled={submitting || availableGimnasios.length === 0}
                   className="w-full bg-[color:var(--module-entrenamientos)] text-[color:var(--module-entrenamientos-foreground)] hover:bg-[color:var(--module-entrenamientos)]/90 sm:w-auto"
                 >
-                  {submitting ? "Abriendo sesion..." : "Registrar entrenamiento"}
+                  {submitting ? "Abriendo sesión..." : "Registrar entrenamiento"}
                 </Button>
               </FormSubmitBar>
             </form>
@@ -159,7 +159,7 @@ export function EntrenoFuerzaFormCard() {
 
           {availableGimnasios.length === 0 ? (
             <FormNote>
-              Aun no hay gimnasios disponibles para elegir. Cuando aparezcan, podras volver y abrir tu siguiente sesion.
+              Aún no hay gimnasios disponibles para elegir. Cuando aparezcan, podrás volver y abrir tu siguiente sesión.
             </FormNote>
           ) : null}
         </div>

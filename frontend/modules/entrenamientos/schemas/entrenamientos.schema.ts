@@ -5,10 +5,10 @@ const optionalTrimmedText = z.string().trim().optional().nullable().or(z.literal
 export const gimnasioCreateSchema = z.object({
   nombre_gimnasio: z.string().trim().min(2, "El nombre del gimnasio debe tener al menos 2 caracteres"),
   nombre_cadena: optionalTrimmedText,
-  direccion: z.string().trim().min(5, "La direccion debe tener al menos 5 caracteres"),
+  direccion: z.string().trim().min(5, "La dirección debe tener al menos 5 caracteres"),
   comuna: optionalTrimmedText,
-  latitud: z.number().finite("La latitud debe ser un numero valido"),
-  longitud: z.number().finite("La longitud debe ser un numero valido"),
+  latitud: z.number().finite("La latitud debe ser un número válido"),
+  longitud: z.number().finite("La longitud debe ser un número válido"),
 })
 
 export const gimnasioEditSchema = z.object({
@@ -24,8 +24,8 @@ export const ejercicioCreateSchema = z.object({
   nombre: z.string().trim().min(2, "El nombre del ejercicio debe tener al menos 2 caracteres"),
   id_subcategoria_musculo: z
     .number()
-    .int("Selecciona una subcategoria valida")
-    .positive("Selecciona una subcategoria"),
+    .int("Selecciona una subcategoría válida")
+    .positive("Selecciona una subcategoría"),
   url_video: z
     .string()
     .trim()
@@ -49,14 +49,14 @@ export const entrenoFuerzaCreateSchema = z.object({
 export const serieFuerzaCreateSchema = z.object({
   id_ejercicio: z.number().int().positive("Selecciona un ejercicio"),
   es_calentamiento: z.boolean(),
-  cantidad_peso: z.number().nonnegative("El peso no puede ser negativo").finite("El peso no es valido"),
+  cantidad_peso: z.number().nonnegative("El peso no puede ser negativo").finite("El peso no es válido"),
   repeticiones: z
     .number()
-    .int("Las repeticiones deben ser un numero entero")
+    .int("Las repeticiones deben ser un número entero")
     .positive("Las repeticiones deben ser mayor a 0"),
   repeticiones_negativas: z
     .number()
-    .int("Las negativas deben ser un numero entero")
+    .int("Las negativas deben ser un número entero")
     .min(0, "Las negativas no pueden ser menos de 0")
     .max(50, "Son demasiadas negativas")
     .optional(),

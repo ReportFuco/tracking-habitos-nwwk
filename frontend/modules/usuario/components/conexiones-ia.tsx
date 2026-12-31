@@ -35,8 +35,8 @@ const SCOPE_LABELS: Record<string, string> = {
   "finanzas:write": "Finanzas · lectura y escritura",
   "entrenamientos:read": "Entrenamientos · lectura",
   "entrenamientos:write": "Entrenamientos · lectura y escritura",
-  "nutricion:read": "Nutricion · lectura",
-  "nutricion:write": "Nutricion · lectura y escritura",
+  "nutricion:read": "Nutrición · lectura",
+  "nutricion:write": "Nutrición · lectura y escritura",
 }
 
 // Escribir incluye leer: si estan ambos, basta con mostrar el de escritura.
@@ -47,14 +47,14 @@ const describirScopes = (scopes: string[]) =>
     .join(", ")
 
 const describirUso = (fecha: string | null) =>
-  fecha ? `Ultimo uso: ${formatShortDate(fecha)}` : "Sin usar todavia"
+  fecha ? `Último uso: ${formatShortDate(fecha)}` : "Sin usar todavía"
 
 const copiar = async (texto: string, que: string) => {
   try {
     await navigator.clipboard.writeText(texto)
     toast.success(`${que} copiado`)
   } catch {
-    toast.error("No pudimos copiar", { description: "Selecciona el texto y copialo a mano." })
+    toast.error("No pudimos copiar", { description: "Selecciona el texto y cópialo a mano." })
   }
 }
 
@@ -163,16 +163,16 @@ export function ConexionesIA() {
       aside={
         <div className="space-y-4">
           <div>
-            <p className="font-label text-[0.64rem] uppercase tracking-[0.2em] text-muted-foreground">Como funciona</p>
+            <p className="font-label text-[0.64rem] uppercase tracking-[0.2em] text-muted-foreground">Cómo funciona</p>
             <p className="mt-2 text-sm leading-6 text-foreground/80">
-              Los asistentes se conectan por MCP, el estandar abierto para dar herramientas a un modelo. Tu decides
-              si solo pueden leer o tambien registrar.
+              Los asistentes se conectan por MCP, el estándar abierto para dar herramientas a un modelo. Tu decides
+              si solo pueden leer o también registrar.
             </p>
           </div>
           <div>
             <p className="font-label text-[0.64rem] uppercase tracking-[0.2em] text-muted-foreground">Consejo</p>
             <p className="mt-2 text-sm leading-6 text-foreground/80">
-              Cada conexion se revoca por separado: si pierdes un dispositivo, cortas solo esa.
+              Cada conexión se revoca por separado: si pierdes un dispositivo, cortas solo esa.
             </p>
           </div>
         </div>
@@ -182,10 +182,10 @@ export function ConexionesIA() {
         <section className="space-y-3">
           <Subtitulo>Claude.ai, ChatGPT y apps web</Subtitulo>
           <p className="text-sm leading-6 text-muted-foreground">
-            Agrega un conector personalizado con esta direccion. La app te traera aqui para que autorices el acceso;
+            Agrega un conector personalizado con esta dirección. La app te traerá aquí para que autorices el acceso;
             no necesitas crear una clave.
           </p>
-          <BloqueCopiable etiqueta="Direccion del servidor" texto={mcpUrl} />
+          <BloqueCopiable etiqueta="Dirección del servidor" texto={mcpUrl} />
         </section>
 
         <section className="space-y-3">
@@ -195,7 +195,7 @@ export function ConexionesIA() {
               <div>
                 <p className="font-semibold">Copia tu clave ahora</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Por seguridad no se vuelve a mostrar. Si la pierdes, revocala y crea otra.
+                  Por seguridad no se vuelve a mostrar. Si la pierdes, revócala y crea otra.
                 </p>
               </div>
               <BloqueCopiable etiqueta="Clave" texto={creada.secreto} />
@@ -204,7 +204,7 @@ export function ConexionesIA() {
                 texto={`claude mcp add --transport http ritmo ${creada.mcpUrl} --header "Authorization: Bearer ${creada.secreto}"`}
               />
               <p className="text-sm text-muted-foreground">
-                En otros clientes, agrega un servidor MCP con la direccion de arriba y el header{" "}
+                En otros clientes, agrega un servidor MCP con la dirección de arriba y el header{" "}
                 <code className="font-mono text-xs">Authorization: Bearer</code> seguido de la clave.
               </p>
               <Button type="button" onClick={() => setCreada(null)}>
@@ -213,7 +213,7 @@ export function ConexionesIA() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
-              <FieldGroup label="Nombre" hint="Para reconocerla despues">
+              <FieldGroup label="Nombre" hint="Para reconocerla después">
                 <Input
                   id="conexion-nombre"
                   value={nombre}
@@ -249,7 +249,7 @@ export function ConexionesIA() {
           {apps.loading && apps.conexiones.length === 0 ? (
             <div className="h-16 animate-pulse rounded-lg bg-[color:var(--surface-low)]" aria-hidden />
           ) : apps.conexiones.length === 0 && !apps.error ? (
-            <p className="text-sm text-muted-foreground">Ninguna app autorizada todavia.</p>
+            <p className="text-sm text-muted-foreground">Ninguna app autorizada todavía.</p>
           ) : (
             <ul className="divide-y divide-border rounded-lg border border-border">
               {apps.conexiones.map((app) => (
@@ -298,7 +298,7 @@ export function ConexionesIA() {
             <DialogTitle>¿Revocar «{porRevocar?.nombre}»?</DialogTitle>
             <DialogDescription>
               {porRevocar?.tipo === "app"
-                ? "La app pierde el acceso de inmediato; para volver a usarla tendras que autorizarla de nuevo."
+                ? "La app pierde el acceso de inmediato; para volver a usarla tendrás que autorizarla de nuevo."
                 : "Los asistentes que usen esta clave pierden el acceso de inmediato. No se puede deshacer."}
             </DialogDescription>
           </DialogHeader>

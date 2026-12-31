@@ -4,7 +4,7 @@ import { GimnasiosDirectory } from "@/modules/entrenamientos/components/gimnasio
 export default function GimnasiosEntrenamientosUserPage() {
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
-      <EntrenamientosHeader title="Gimnasios" description="Consulta los gimnasios disponibles para elegir mejor el contexto de tu proxima sesion." />
+      <EntrenamientosHeader title="Gimnasios" description="Consulta los gimnasios disponibles para elegir mejor el contexto de tu próxima sesión." />
       <GimnasiosDirectory />
     </div>
   )

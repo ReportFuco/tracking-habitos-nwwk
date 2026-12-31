@@ -45,7 +45,7 @@ export function MovimientoEditForm({ movimiento, onDone }: Props) {
   const categoriaOptions = useMemo(() => {
     const opciones = categorias.map((c) => ({ value: String(c.id_categoria), label: c.nombre }))
     if (!categorias.some((c) => c.id_categoria === movimiento.id_categoria)) {
-      opciones.unshift({ value: String(movimiento.id_categoria), label: movimiento.categoria ?? "Categoria archivada" })
+      opciones.unshift({ value: String(movimiento.id_categoria), label: movimiento.categoria ?? "Categoría archivada" })
     }
     return opciones
   }, [categorias, movimiento.id_categoria, movimiento.categoria])
@@ -146,11 +146,11 @@ export function MovimientoEditForm({ movimiento, onDone }: Props) {
         />
       </div>
 
-      <Campo titulo="Categoria">
+      <Campo titulo="Categoría">
         <ChipSelect
-          label="Categoria"
+          label="Categoría"
           maxVisible={5}
-          searchPlaceholder="Buscar categoria..."
+          searchPlaceholder="Buscar categoría..."
           value={form.id_categoria}
           onChange={(value) => setForm((prev) => ({ ...prev, id_categoria: value }))}
           options={categoriaOptions}

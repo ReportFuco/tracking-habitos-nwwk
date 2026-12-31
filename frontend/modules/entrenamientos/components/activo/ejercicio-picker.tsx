@@ -26,7 +26,7 @@ const describirUltimaCarga = (uso: EjercicioUso | undefined) => {
     return null
   }
 
-  return `Ultima vez: ${uso.ultimo_peso.toLocaleString("es-CL")} kg × ${uso.ultimas_repeticiones}`
+  return `Última vez: ${uso.ultimo_peso.toLocaleString("es-CL")} kg × ${uso.ultimas_repeticiones}`
 }
 
 function TarjetaEjercicio({
@@ -243,7 +243,7 @@ export function EjercicioPicker({
           <div className="space-y-2.5 rounded-xl bg-surface-low p-3 sm:p-4">
             <p className="flex items-center gap-2 text-sm font-medium text-foreground">
               <History className="size-4 text-[color:var(--module-entrenamientos)]" aria-hidden />
-              Repetir un ejercicio de esta sesion
+              Repetir un ejercicio de esta sesión
             </p>
             {/* Scroll horizontal en vez de envolver: no empuja el catalogo hacia abajo. */}
             <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-4 sm:px-4">
@@ -267,7 +267,7 @@ export function EjercicioPicker({
 
         <div className="space-y-2">
           <label htmlFor="buscar-ejercicio-activo" className="text-sm font-medium text-foreground">
-            Buscar en el catalogo
+            Buscar en el catálogo
           </label>
           <div className="relative">
           <Search
@@ -287,7 +287,7 @@ export function EjercicioPicker({
             <button
               type="button"
               onClick={() => setBusqueda("")}
-              aria-label="Limpiar busqueda"
+              aria-label="Limpiar búsqueda"
               className="absolute top-1/2 right-1 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <X className="size-4" aria-hidden />
@@ -352,7 +352,7 @@ export function EjercicioPicker({
         ) : filtrados.length === 0 ? (
           <div className="rounded-xl bg-surface-low p-6 text-center">
             <p className="text-sm text-muted-foreground">
-              Ningun ejercicio coincide con la busqueda.
+              Ningún ejercicio coincide con la búsqueda.
             </p>
             {hayFiltro ? (
               <Button
@@ -392,7 +392,7 @@ export function EjercicioPicker({
               <div className="space-y-2">
                 {propios.length > 0 ? (
                   <p className="font-label text-[0.68rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                    {hayFiltro ? "Mas del catalogo" : "Resto del catalogo"}
+                    {hayFiltro ? "Más del catálogo" : "Resto del catálogo"}
                   </p>
                 ) : null}
                 <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">

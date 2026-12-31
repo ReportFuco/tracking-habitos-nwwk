@@ -27,10 +27,10 @@ export function ComingSoon({
             color: accentColor,
           }}
         >
-          Proximamente
+          Próximamente
         </span>
         <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-          Esta vista esta en construccion. Pronto podras encontrar aqui todas las funciones
+          Esta vista está en construcción. Pronto podrás encontrar aquí todas las funciones
           descritas abajo.
         </p>
         {bullets && bullets.length ? (

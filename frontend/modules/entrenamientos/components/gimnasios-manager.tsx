@@ -33,8 +33,8 @@ const toPayload = (f: FormState) => ({
   nombre_cadena: f.nombre_cadena || null,
   direccion: f.direccion,
   comuna: f.comuna || null,
-  latitud: Number(f.latitud),
-  longitud: Number(f.longitud),
+  latitud: Number(f.latitud.replace(",", ".")),
+  longitud: Number(f.longitud.replace(",", ".")),
 })
 
 const toFormState = (g: GimnasioResponse): FormState => ({
@@ -117,11 +117,11 @@ export function GimnasiosManager() {
           <FieldGroup label="Cadena o marca" hint="Opcional">
             <EditorialInput placeholder="Ej: Smart Fit" value={f.nombre_cadena} onChange={(e) => set({ nombre_cadena: e.target.value })} />
           </FieldGroup>
-          <FieldGroup label="Direccion">
+          <FieldGroup label="Dirección">
             <EditorialInput placeholder="Av. Ejemplo 123" value={f.direccion} onChange={(e) => set({ direccion: e.target.value })} />
           </FieldGroup>
           <FieldGroup label="Comuna" hint="Opcional">
-            <EditorialInput placeholder="Nunoa" value={f.comuna} onChange={(e) => set({ comuna: e.target.value })} />
+            <EditorialInput placeholder="Ñuñoa" value={f.comuna} onChange={(e) => set({ comuna: e.target.value })} />
           </FieldGroup>
           <FieldGroup label="Coordenadas">
             <div className="grid grid-cols-2 gap-2">
@@ -142,7 +142,7 @@ export function GimnasiosManager() {
         </div>
       </FormPanel>
 
-      <FormPanel eyebrow="Catalogo">
+      <FormPanel eyebrow="Catálogo">
         <div className="space-y-4">
           <EditorialInput
             placeholder="Buscar por nombre o comuna..."
@@ -159,7 +159,7 @@ export function GimnasiosManager() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Gimnasio</TableHead>
-                  <TableHead>Ubicacion</TableHead>
+                  <TableHead>Ubicación</TableHead>
                   <TableHead className="w-20 text-right" />
                 </TableRow>
               </TableHeader>

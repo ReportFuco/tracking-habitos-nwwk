@@ -164,7 +164,7 @@ export function NutricionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (value.error) {
-      toast.error("Error cargando nutricion", { description: value.error })
+      toast.error("Error cargando nutrición", { description: value.error })
     }
   }, [value.error])
 

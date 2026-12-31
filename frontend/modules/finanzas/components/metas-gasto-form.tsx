@@ -99,12 +99,12 @@ function Formulario({ metas, guardar }: { metas: MetasGastoResponse; guardar: Re
         </div>
         <p className="text-sm text-muted-foreground">
           {metaNumero
-            ? `Unos ${formatCLP(Math.round(metaNumero / 7))} al dia. El tope de cada dia se ajusta segun lo que llevas gastado en la semana.`
-            : "De lunes a domingo, sin contar las categorias que dejes fuera ni los abonos a deudas."}
+            ? `Unos ${formatCLP(Math.round(metaNumero / 7))} al día. El tope de cada día se ajusta según lo que llevas gastado en la semana.`
+            : "De lunes a domingo, sin contar las categorías que dejes fuera ni los abonos a deudas."}
         </p>
         {metas.sugerencia_semanal ? (
           <p className="text-sm">
-            Tu promedio de las ultimas semanas es <strong className="tabular-nums">{formatCLP(metas.sugerencia_semanal)}</strong>.{" "}
+            Tu promedio de las últimas semanas es <strong className="tabular-nums">{formatCLP(metas.sugerencia_semanal)}</strong>.{" "}
             <button
               type="button"
               onClick={() => setMeta(String(Math.round((metas.sugerencia_semanal! * 0.9) / 1000) * 1000))}
@@ -124,7 +124,7 @@ function Formulario({ metas, guardar }: { metas: MetasGastoResponse; guardar: Re
       <section className="flex flex-col gap-2">
         <h2 className={etiquetaClass}>Cuentan en la semana</h2>
         <p className="text-sm text-muted-foreground">
-          Ponle un presupuesto semanal a las que quieras vigilar. El promedio es de las ultimas 4 semanas.
+          Ponle un presupuesto semanal a las que quieras vigilar. El promedio es de las últimas 4 semanas.
         </p>
         <ul className="divide-y divide-border overflow-hidden rounded-xl bg-[color:var(--surface-lowest)] shadow-[var(--shadow-airy)]">
           {cuentan.map((categoria) => (
@@ -158,7 +158,7 @@ function Formulario({ metas, guardar }: { metas: MetasGastoResponse; guardar: Re
           </ul>
         ) : (
           <p className="rounded-xl bg-[color:var(--surface-lowest)] p-3 text-sm text-muted-foreground shadow-[var(--shadow-airy)]">
-            Todas las categorias cuentan.
+            Todas las categorías cuentan.
           </p>
         )}
       </section>

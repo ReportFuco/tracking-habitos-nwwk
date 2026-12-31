@@ -372,7 +372,7 @@ export function OptionPicker({
 
   const hasManyOptions = options.length > 8;
   const showSearch = !isSheet || options.length > SEARCH_MIN_OPTIONS;
-  const optionsCountLabel = filtered.length === 1 ? "1 opcion" : `${filtered.length} opciones`;
+  const optionsCountLabel = filtered.length === 1 ? "1 opción" : `${filtered.length} opciones`;
 
   const searchBox = showSearch ? (
     <div className={cn(isSheet ? "px-4 pb-3" : "border-b border-(--border)/40 bg-surface-low px-3 py-2.5")}>
@@ -398,7 +398,7 @@ export function OptionPicker({
             type="button"
             onClick={() => setQuery("")}
             className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:bg-background/80 hover:text-foreground sm:size-6"
-            aria-label="Limpiar busqueda"
+            aria-label="Limpiar búsqueda"
           >
             <X className="size-3.5" />
           </button>

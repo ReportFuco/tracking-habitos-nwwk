@@ -1,6 +1,6 @@
 export class InvalidNumericInputError extends Error {
   constructor(public readonly rawValue: string) {
-    super(`Valor numerico invalido: "${rawValue}"`)
+    super(`Valor numérico inválido: "${rawValue}"`)
     this.name = "InvalidNumericInputError"
   }
 }

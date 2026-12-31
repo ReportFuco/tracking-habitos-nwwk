@@ -174,7 +174,7 @@ export function AgregarProductoDialog({ open, onOpenChange, restante, onAgregar 
     }
     const contenido = nuevo.contenido ? parseCantidad(nuevo.contenido) : null
     if (contenido !== null && !(contenido > 0)) {
-      setError("El contenido debe ser un numero mayor a 0")
+      setError("El contenido debe ser un número mayor a 0")
       return
     }
     if (isAppOffline()) {
@@ -241,10 +241,10 @@ export function AgregarProductoDialog({ open, onOpenChange, restante, onAgregar 
   const titulo = paso === "crear" ? "Producto nuevo" : paso === "detalle" ? "Cantidad y precio" : "Agregar producto"
   const descripcion =
     paso === "crear"
-      ? "Queda en el catalogo para todos los usuarios."
+      ? "Queda en el catálogo para todos los usuarios."
       : paso === "detalle"
         ? "El precio es opcional, pero sirve para ver como cambia en el tiempo."
-        : "Busca por nombre, marca, formato o codigo de barra."
+        : "Busca por nombre, marca, formato o código de barra."
 
   return (
     <Dialog open={open} onOpenChange={cambiarApertura}>
@@ -282,7 +282,7 @@ export function AgregarProductoDialog({ open, onOpenChange, restante, onAgregar 
                 ) : busqueda ? (
                   <button
                     type="button"
-                    aria-label="Limpiar busqueda"
+                    aria-label="Limpiar búsqueda"
                     onClick={() => {
                       setBusqueda("")
                       buscarRef.current?.focus()
@@ -298,7 +298,7 @@ export function AgregarProductoDialog({ open, onOpenChange, restante, onAgregar 
                   ? cargandoLista
                     ? "Buscando..."
                     : `${lista.length} ${lista.length === 1 ? "resultado" : "resultados"}`
-                  : "Los que mas compras"}
+                  : "Los que más compras"}
               </p>
             </div>
 
@@ -314,10 +314,10 @@ export function AgregarProductoDialog({ open, onOpenChange, restante, onAgregar 
                   {buscando ? (
                     <>
                       No encontramos «{busquedaDebounced}».{" "}
-                      {esAdmin ? "Puedes crearlo abajo." : "Pidele a un administrador que lo agregue al catalogo."}
+                      {esAdmin ? "Puedes crearlo abajo." : "Pídele a un administrador que lo agregue al catálogo."}
                     </>
                   ) : (
-                    "Aun no detallas productos. Busca uno para empezar."
+                    "Aún no detallas productos. Busca uno para empezar."
                   )}
                 </li>
               ) : (
@@ -426,7 +426,7 @@ export function AgregarProductoDialog({ open, onOpenChange, restante, onAgregar 
                     className={inputClass}
                   />
                 </Campo>
-                <Campo id="nuevo-codigo" label="Codigo" opcional>
+                <Campo id="nuevo-codigo" label="Código" opcional>
                   <input
                     id="nuevo-codigo"
                     inputMode="numeric"
@@ -659,7 +659,7 @@ export function EstadoBadge({ estado }: { estado: string }) {
       className="shrink-0 rounded-sm bg-[color:var(--surface-low)] px-1.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.08em] text-muted-foreground"
       title={estado === "rechazado" ? "Solo tu lo ves" : "Solo tu lo ves hasta que un administrador lo revise"}
     >
-      {estado === "rechazado" ? "Solo tuyo" : "En revision"}
+      {estado === "rechazado" ? "Solo tuyo" : "En revisión"}
     </span>
   )
 }

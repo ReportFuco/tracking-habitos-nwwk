@@ -20,8 +20,8 @@ export default function EntrenoActivoPage() {
           className="inline-flex min-h-11 shrink-0 touch-manipulation items-center gap-2 rounded-sm bg-surface-low px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-variant focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <ArrowLeft className="size-4" aria-hidden />
-          <span className="hidden min-[390px]:inline">Resumen</span>
-          <span className="sr-only min-[390px]:hidden">Volver al resumen</span>
+          <span className="hidden min-[390px]:inline">Volver</span>
+          <span className="sr-only min-[390px]:hidden">Volver</span>
         </Link>
       </header>
 

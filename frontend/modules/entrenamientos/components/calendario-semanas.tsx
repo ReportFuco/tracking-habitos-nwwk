@@ -97,7 +97,7 @@ export function CalendarioSemanas({
           </p>
           <h3
             key={mes.getTime()}
-            className="ritmo-entrada mt-0.5 truncate text-base font-semibold capitalize tracking-tight text-foreground sm:text-lg"
+            className="ritmo-entrada mt-0.5 truncate text-base font-semibold first-letter:uppercase tracking-tight text-foreground sm:text-lg"
           >
             {formatoMes.format(mes)}
           </h3>

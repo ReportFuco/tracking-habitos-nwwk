@@ -7,14 +7,14 @@ export default function ProductosPage() {
     <div className="flex flex-col gap-6">
       <ContextNav
         crumbs={[
-          { label: "Administracion", href: "/administrador" },
+          { label: "Administración", href: "/administrador" },
           { label: "Productos" },
         ]}
       />
       <PageHeader
-        eyebrow="Catalogo maestro"
+        eyebrow="Catálogo maestro"
         title="Productos"
-        description="Revisa lo que proponen los usuarios y cuida el catalogo compartido."
+        description="Revisa lo que proponen los usuarios y cuida el catálogo compartido."
       />
       <ProductosManager />
     </div>

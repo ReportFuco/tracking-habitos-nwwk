@@ -228,7 +228,7 @@ export function ColumnChart({
         <caption>{label}</caption>
         <thead>
           <tr>
-            <th scope="col">Periodo</th>
+            <th scope="col">Período</th>
             {series.map((serie) => (
               <th key={serie.key} scope="col">
                 {serie.label}

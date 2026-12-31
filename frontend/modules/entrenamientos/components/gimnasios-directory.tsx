@@ -68,10 +68,10 @@ export function GimnasiosDirectory() {
             Antes de empezar
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-foreground">
-            Elige el lugar que mejor acompana tu sesion.
+            Elige el lugar que mejor acompana tu sesión.
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
-            Este espacio te ayuda a encontrar un gimnasio que te acomode y dejar mejor enmarcado tu entrenamiento antes de abrir la sesion.
+            Este espacio te ayuda a encontrar un gimnasio que te acomode y dejar mejor enmarcado tu entrenamiento antes de abrir la sesión.
           </p>
         </article>
 
@@ -81,7 +81,7 @@ export function GimnasiosDirectory() {
             {filteredGimnasios.length}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Lugares que puedes revisar segun tu busqueda actual.
+            Lugares que puedes revisar según tu búsqueda actual.
           </p>
         </article>
 
@@ -115,7 +115,7 @@ export function GimnasiosDirectory() {
           </div>
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
-          Busca por nombre, cadena, comuna o direccion para encontrar un lugar que se ajuste mejor a tu rutina.
+          Busca por nombre, cadena, comuna o dirección para encontrar un lugar que se ajuste mejor a tu rutina.
         </p>
 
         {loading ? (
@@ -124,12 +124,12 @@ export function GimnasiosDirectory() {
           </div>
         ) : gimnasios.length === 0 ? (
           <div className="mt-6 rounded-2xl bg-[color:var(--surface-lowest)] p-6 text-sm leading-6 text-muted-foreground shadow-[var(--shadow-airy)]">
-            Aun no hay gimnasios disponibles para explorar. Vuelve mas tarde y retomamos desde aqui.
+            Aún no hay gimnasios disponibles para explorar. Vuelve más tarde y retomamos desde aquí.
           </div>
         ) : filteredGimnasios.length === 0 ? (
           <div className="mt-6 rounded-2xl bg-[color:var(--surface-lowest)] p-6 text-sm leading-6 text-muted-foreground shadow-[var(--shadow-airy)]">
             No encontramos un gimnasio para <span className="font-medium text-foreground">{search}</span>.
-            Prueba con otra comuna, una cadena o una parte de la direccion para seguir buscando tu proximo lugar de entrenamiento.
+            Prueba con otra comuna, una cadena o una parte de la dirección para seguir buscando tu próximo lugar de entrenamiento.
           </div>
         ) : (
           <>
@@ -147,7 +147,7 @@ export function GimnasiosDirectory() {
                       Comuna
                     </TableHead>
                     <TableHead className="px-6 py-5 font-label text-[10px] font-bold uppercase tracking-[0.22em] text-[color:var(--tertiary-foreground)]">
-                      Direccion
+                      Dirección
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -213,7 +213,7 @@ export function GimnasiosDirectory() {
 
                     <div className="rounded-xl bg-[color:var(--surface-low)] p-4">
                       <p className="font-label text-[0.68rem] uppercase tracking-[0.2em] text-muted-foreground">
-                        Ubicacion
+                        Ubicación
                       </p>
                       <p className="mt-2 flex items-start gap-2 text-sm text-foreground">
                         <MapPin className="mt-0.5 size-4 text-[color:var(--module-entrenamientos)]" />
@@ -234,14 +234,14 @@ export function GimnasiosDirectory() {
           <div className="bg-[color-mix(in_oklch,var(--module-entrenamientos)_8%,var(--surface-lowest))] px-6 py-6 sm:px-7">
             <DialogHeader className="text-left">
               <p className="font-label text-[0.72rem] uppercase tracking-[0.24em] text-muted-foreground">
-                Tu proxima sesion
+                Tu próxima sesión
               </p>
               <DialogTitle className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-foreground">
-                {selectedGym ? "Quieres registrar tu entrenamiento en este gimnasio?" : ""}
+                {selectedGym ? "¿Quieres registrar tu entrenamiento en este gimnasio?" : ""}
               </DialogTitle>
               <DialogDescription className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">
                 {selectedGym
-                  ? `Si este lugar te acomoda para hoy, lo tomaremos como punto de partida para abrir tu sesion y empezar a registrar tus series.`
+                  ? `Si este lugar te acomoda para hoy, lo tomaremos como punto de partida para abrir tu sesión y empezar a registrar tus series.`
                   : ""}
               </DialogDescription>
             </DialogHeader>

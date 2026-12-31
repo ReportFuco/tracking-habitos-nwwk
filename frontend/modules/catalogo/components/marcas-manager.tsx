@@ -60,7 +60,7 @@ export function MarcasManager() {
   }
 
   return (
-    <FormPanel eyebrow="Catalogo">
+    <FormPanel eyebrow="Catálogo">
       <div className="space-y-5">
         <div className="flex gap-2">
           <EditorialInput

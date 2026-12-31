@@ -40,7 +40,7 @@ export function MisCategorias() {
       await ocultar.mutateAsync({ idCategoria: categoria.id_categoria, oculta })
       if (oculta) toast.success(`«${categoria.nombre}» oculta`, { description: "Sus movimientos no cambian." })
     } catch {
-      toast.error("No pudimos cambiar la categoria")
+      toast.error("No pudimos cambiar la categoría")
     }
   }
 
@@ -51,17 +51,17 @@ export function MisCategorias() {
     const result = await crearCategoria({ nombre: nombre.trim() })
     setCreando(false)
     if (!result.ok) {
-      toast.error("No pudimos crear la categoria", { description: result.message })
+      toast.error("No pudimos crear la categoría", { description: result.message })
       return
     }
-    toast.success(`Categoria «${result.categoria.nombre}» creada`)
+    toast.success(`Categoría «${result.categoria.nombre}» creada`)
     setNombre("")
   }
 
   const archivar = async (categoria: CategoriaResponse) => {
     const result = await eliminarCategoria(categoria.id_categoria)
     if (!result.ok) {
-      toast.error("No pudimos quitar la categoria", { description: result.message })
+      toast.error("No pudimos quitar la categoría", { description: result.message })
       return
     }
     // El backend borra la que nunca se uso y archiva la que tiene movimientos.
@@ -72,21 +72,21 @@ export function MisCategorias() {
 
   const restaurar = async (categoria: CategoriaResponse) => {
     const result = await editarCategoria(categoria.id_categoria, { activo: true })
-    if (!result.ok) toast.error("No pudimos restaurar la categoria", { description: result.message })
+    if (!result.ok) toast.error("No pudimos restaurar la categoría", { description: result.message })
   }
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
       <section className="flex flex-col gap-3 rounded-2xl bg-[color:var(--surface-lowest)] p-4 shadow-[var(--shadow-airy)] sm:p-5">
-        <h2 className={tituloClass}>Tus categorias</h2>
+        <h2 className={tituloClass}>Tus categorías</h2>
         <form onSubmit={crear} className="flex gap-2">
           <label htmlFor="nueva-categoria" className="sr-only">
-            Nombre de la nueva categoria
+            Nombre de la nueva categoría
           </label>
           <input
             id="nueva-categoria"
             maxLength={100}
-            placeholder="Ej: Mascotas, Regalos, Cafe"
+            placeholder="Ej: Mascotas, Regalos, Café"
             value={nombre}
             onChange={(event) => setNombre(event.target.value)}
             className={inputClass}
@@ -101,7 +101,7 @@ export function MisCategorias() {
           <p className="text-sm text-muted-foreground">Cargando...</p>
         ) : propias.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Aun no creas categorias propias. Solo tu las ves y aparecen al registrar junto a las por defecto.
+            Aún no creas categorías propias. Solo tu las ves y aparecen al registrar junto a las por defecto.
           </p>
         ) : (
           <ul className="divide-y divide-border">
@@ -208,7 +208,7 @@ function AvisoBoleta({ categorias }: { categorias: CategoriaResponse[] }) {
     <section className="flex flex-col gap-3 rounded-2xl bg-[color:var(--surface-lowest)] p-4 shadow-[var(--shadow-airy)] sm:p-5">
       <h2 className={tituloClass}>Aviso para detallar la boleta</h2>
       <p className="text-xs text-muted-foreground">
-        Cuando pagas con el Atajo en estas categorias te llega un aviso para mandarle la foto de la boleta a
+        Cuando pagas con el Atajo en estas categorías te llega un aviso para mandarle la foto de la boleta a
         Claude. Lo que registras desde la app no avisa.
       </p>
       <div className="flex flex-wrap gap-2">
@@ -238,7 +238,7 @@ function AvisoBoleta({ categorias }: { categorias: CategoriaResponse[] }) {
 }
 
 function usoTexto(usos = 0) {
-  if (usos === 0) return "Sin uso en los ultimos 3 meses"
+  if (usos === 0) return "Sin uso en los últimos 3 meses"
   return `${usos} ${usos === 1 ? "movimiento" : "movimientos"} en 3 meses`
 }
 
@@ -267,7 +267,7 @@ function FilaCategoria({
     const result = await onRenombrar(nuevo)
     setOcupado(false)
     if (!result.ok) {
-      toast.error("No pudimos renombrar la categoria", { description: result.message })
+      toast.error("No pudimos renombrar la categoría", { description: result.message })
       return
     }
     setEditando(false)

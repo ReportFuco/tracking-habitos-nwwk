@@ -60,7 +60,7 @@ export function SemanaPortada() {
           className="flex items-center gap-3 rounded-xl bg-[color:var(--surface-lowest)] p-3 text-sm shadow-[var(--shadow-airy)] hover:bg-[color:var(--surface-low)]"
         >
           <Target className="size-4 shrink-0 text-[color:var(--module-finanzas)]" aria-hidden />
-          <span className="min-w-0 flex-1">Fija una meta semanal y te diremos cuanto puedes gastar cada dia.</span>
+          <span className="min-w-0 flex-1">Fija una meta semanal y te diremos cuanto puedes gastar cada día.</span>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         </Link>
       ) : null}
@@ -115,21 +115,21 @@ function SemanaHero({ resumen, accion }: { resumen?: ResumenSemanalResponse; acc
             />
           ) : (
             <DatoHero
-              etiqueta={resumen.es_semana_actual ? "Hoy" : "Por dia"}
+              etiqueta={resumen.es_semana_actual ? "Hoy" : "Por día"}
               valor={formatCLP(resumen.es_semana_actual ? (resumen.gasto_hoy ?? 0) : (resumen.promedio_diario ?? 0))}
               nota={resumen.es_semana_actual ? `prom. ${formatCLP(resumen.promedio_diario ?? 0)}` : "promedio"}
             />
           )}
           {resumen.restante !== null ? (
             <DatoHero
-              etiqueta={resumen.restante < 0 ? "Pasado" : resumen.es_semana_actual ? "Queda" : "Sobro"}
+              etiqueta={resumen.restante < 0 ? "Pasado" : resumen.es_semana_actual ? "Queda" : "Sobró"}
               valor={formatCLP(Math.abs(resumen.restante))}
-              nota={resumen.es_semana_actual ? (diasRestantes ? `${diasRestantes} ${diasRestantes === 1 ? "dia" : "dias"} mas` : "ultimo dia") : "vs la meta"}
+              nota={resumen.es_semana_actual ? (diasRestantes ? `${diasRestantes} ${diasRestantes === 1 ? "día" : "días"} más` : "último día") : "vs la meta"}
               alerta={resumen.restante < 0}
             />
           ) : (
             <DatoHero
-              etiqueta={resumen.es_semana_actual ? "Proyeccion" : "Dias"}
+              etiqueta={resumen.es_semana_actual ? "Proyección" : "Días"}
               valor={resumen.es_semana_actual ? formatCLP(resumen.proyeccion_semana ?? 0) : "7"}
               nota={resumen.es_semana_actual ? "al domingo" : "completa"}
             />
@@ -255,9 +255,9 @@ function DiaADia({ resumen }: { resumen: ResumenSemanalResponse }) {
   const metaDiaria = resumen.meta_semanal ? resumen.meta_semanal / 7 : null
 
   return (
-    <Card titulo="Dia a dia">
+    <Card titulo="Día a día">
       <ColumnChart
-        label="Gasto por dia de la semana"
+        label="Gasto por día de la semana"
         height={170}
         series={[{ key: "gasto", label: "Gasto", color: "var(--gasto)" }]}
         currentColor="var(--foreground)"
@@ -275,15 +275,15 @@ function DiaADia({ resumen }: { resumen: ResumenSemanalResponse }) {
       <dl className="grid grid-cols-2 gap-3 border-t border-border pt-3 text-sm sm:grid-cols-4">
         <Dato etiqueta="Promedio diario" valor={resumen.promedio_diario !== null ? formatCLP(resumen.promedio_diario) : "—"} />
         {metaDiaria ? <Dato etiqueta="Meta diaria" valor={formatCLP(metaDiaria)} /> : null}
-        <Dato etiqueta="Dia mas caro" valor={masCaro ? `${formatShortDate(masCaro.fecha)} · ${formatCLP(masCaro.gasto_total)}` : "—"} />
+        <Dato etiqueta="Día más caro" valor={masCaro ? `${formatShortDate(masCaro.fecha)} · ${formatCLP(masCaro.gasto_total)}` : "—"} />
         <Dato
-          etiqueta="Dias sin gastos"
+          etiqueta="Días sin gastos"
           valor={`${pasados.filter((dia) => dia.gasto_total === 0).length} de ${pasados.length}`}
         />
       </dl>
       {resumen.gasto_excluido > 0 ? (
         <p className="text-xs text-muted-foreground">
-          No cuentan {formatCLP(resumen.gasto_excluido)} en abonos a deudas y categorias que dejaste fuera.{" "}
+          No cuentan {formatCLP(resumen.gasto_excluido)} en abonos a deudas y categorías que dejaste fuera.{" "}
           <Link href="/app/finanzas/metas" className="font-semibold underline underline-offset-4">
             Cambiar
           </Link>
@@ -295,7 +295,7 @@ function DiaADia({ resumen }: { resumen: ResumenSemanalResponse }) {
 
 function PorCategoria({ resumen }: { resumen: ResumenSemanalResponse }) {
   return (
-    <Card titulo="Por categoria">
+    <Card titulo="Por categoría">
       {resumen.categorias.length === 0 ? (
         <p className="text-sm text-muted-foreground">Sin gastos esta semana.</p>
       ) : (
@@ -343,12 +343,12 @@ function UltimasSemanas() {
   const tendencia = query.data
 
   return (
-    <Card titulo="Ultimas semanas">
+    <Card titulo="Últimas semanas">
       {tendencia ? (
         tendencia.items.length > 0 ? (
           <>
             <ColumnChart
-              label="Gasto de las ultimas semanas"
+              label="Gasto de las últimas semanas"
               height={170}
               series={[{ key: "gasto", label: "Gasto", color: "var(--serie-gasto)" }]}
               currentColor="var(--foreground)"
@@ -384,7 +384,7 @@ function UltimasSemanas() {
             <p className="text-xs text-muted-foreground">Semanas cerradas, comparadas con tu meta de hoy.</p>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">Todavia no hay semanas para comparar.</p>
+          <p className="text-sm text-muted-foreground">Todavía no hay semanas para comparar.</p>
         )
       ) : query.isError ? (
         <ErrorInline onRetry={() => void query.refetch()} inline />

@@ -78,7 +78,7 @@ export function MovimientoRegistrado({ info, onClose, onAnother }: MovimientoReg
   const color = esIngreso ? "var(--ingreso)" : "var(--gasto)"
   const onColor = esIngreso ? "var(--ingreso-on)" : "var(--gasto-on)"
   const titulo = info.queued
-    ? "Guardado sin conexion"
+    ? "Guardado sin conexión"
     : esIngreso
       ? "Ingreso registrado"
       : "Gasto registrado"
@@ -157,7 +157,7 @@ export function MovimientoRegistrado({ info, onClose, onAnother }: MovimientoReg
             <p className="mt-1 text-xs opacity-85">Esta cuenta aún no tiene saldo: decláralo en Finanzas › Cuentas.</p>
           ) : null}
           {info.queued ? (
-            <p className="mt-2 text-xs opacity-85">Se envia solo cuando vuelva internet.</p>
+            <p className="mt-2 text-xs opacity-85">Se envía solo cuando vuelva internet.</p>
           ) : null}
         </div>
 

@@ -1,5 +1,6 @@
 "use client"
 
+import { campoDecimal } from "@/lib/decimal"
 import { Pencil, Trash2 } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -162,7 +163,7 @@ export function ProductosManager() {
                 searchPlaceholder="Buscar marca..."
               />
             </FieldGroup>
-            <FieldGroup label="Codigo de barra" hint="Opcional">
+            <FieldGroup label="Código de barra" hint="Opcional">
               <EditorialInput placeholder="7801234567890" value={form.codigo_barra} onChange={(e) => set({ codigo_barra: e.target.value })} />
             </FieldGroup>
             <FieldGroup label="Sabor / Formato" hint="Opcional">
@@ -173,7 +174,7 @@ export function ProductosManager() {
             </FieldGroup>
             <FieldGroup label="Contenido neto" hint="Opcional">
               <div className="grid grid-cols-2 gap-2">
-                <EditorialInput type="number" placeholder="350" value={form.contenido_neto} onChange={(e) => set({ contenido_neto: e.target.value })} />
+                <EditorialInput placeholder="350" {...campoDecimal(form.contenido_neto, (contenido_neto) => set({ contenido_neto }))} />
                 <EditorialInput placeholder="ml, g, kg..." value={form.unidad_contenido} onChange={(e) => set({ unidad_contenido: e.target.value })} />
               </div>
             </FieldGroup>
@@ -188,7 +189,7 @@ export function ProductosManager() {
           </div>
         </FormPanel>
 
-        <FormPanel eyebrow="Catalogo">
+        <FormPanel eyebrow="Catálogo">
           <div className="space-y-4">
             <EditorialInput
               placeholder="Buscar producto..."

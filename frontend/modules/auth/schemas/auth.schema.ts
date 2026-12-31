@@ -6,7 +6,7 @@ export const authLoginSchema = z.object({
 })
 
 export const authRegisterSchema = z.object({
-  email: z.string().email("Ingresa un correo valido"),
+  email: z.string().email("Ingresa un correo válido"),
   password: z
     .string()
     .min(6, "La clave debe tener al menos 6 caracteres")

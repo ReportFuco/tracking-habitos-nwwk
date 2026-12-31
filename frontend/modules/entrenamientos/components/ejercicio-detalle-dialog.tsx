@@ -100,7 +100,7 @@ export function EjercicioDetalleDialog({
           {ejercicio.instrucciones?.length ? (
             <section className="space-y-3 rounded-2xl bg-surface-low p-4">
               <h3 className="font-label text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-                Ejecucion
+                Ejecución
               </h3>
               <ol className="space-y-2.5">
                 {ejercicio.instrucciones.map((paso, indice) => (

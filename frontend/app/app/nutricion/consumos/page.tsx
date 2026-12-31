@@ -5,7 +5,7 @@ export default async function ConsumosPage({ searchParams }: { searchParams: Pro
   const { nuevo } = await searchParams
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
-      <NutricionHeader title="Comidas" description="Lo que comes cada dia y sus calorias." />
+      <NutricionHeader title="Comidas" description="Lo que comes cada día y sus calorías." />
       <ConsumosManager key={nuevo ?? "lista"} abrirFormulario={nuevo === "1"} />
     </div>
   )

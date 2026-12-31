@@ -130,7 +130,7 @@ export function MovimientosManager() {
             if (buscando) setBusqueda("")
             setBuscando((value) => !value)
           }}
-          aria-label={buscando ? "Cerrar busqueda" : "Buscar"}
+          aria-label={buscando ? "Cerrar búsqueda" : "Buscar"}
           aria-expanded={buscando}
           className="inline-flex size-10 items-center justify-center rounded-md border border-border hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-ring"
         >
@@ -141,13 +141,13 @@ export function MovimientosManager() {
       {buscando ? (
         <div>
           <label htmlFor="buscar-movimientos" className="sr-only">
-            Buscar por nota o categoria
+            Buscar por nota o categoría
           </label>
           <input
             id="buscar-movimientos"
             autoFocus
             type="search"
-            placeholder="Buscar por nota o categoria"
+            placeholder="Buscar por nota o categoría"
             value={busqueda}
             onChange={(event) => setBusqueda(event.target.value)}
             className="h-11 w-full rounded-md border border-border bg-[color:var(--surface-lowest)] px-3 text-sm outline-none focus:border-foreground"
@@ -175,7 +175,7 @@ export function MovimientosManager() {
           ))}
         </div>
         <FiltroSelect
-          label="Categoria"
+          label="Categoría"
           value={idCategoria}
           onChange={setIdCategoria}
           options={categorias.map((c) => ({ value: String(c.id_categoria), label: c.nombre }))}
@@ -277,7 +277,7 @@ export function MovimientosManager() {
               disabled={query.isFetchingNextPage}
               className="h-11 rounded-md border border-border text-sm font-semibold hover:border-foreground/40 disabled:opacity-60"
             >
-              {query.isFetchingNextPage ? "Cargando..." : "Cargar mas"}
+              {query.isFetchingNextPage ? "Cargando..." : "Cargar más"}
             </button>
           ) : null}
         </div>
@@ -290,7 +290,7 @@ function FilaMovimiento({ movimiento }: { movimiento: MovimientoResponse }) {
   const esIngreso = movimiento.tipo_movimiento === "ingreso"
   const Icon = esIngreso ? ArrowDownLeft : ArrowUpRight
   const hora = movimiento.created_at.slice(11, 16)
-  const titulo = movimiento.descripcion || movimiento.categoria || "Sin categoria"
+  const titulo = movimiento.descripcion || movimiento.categoria || "Sin categoría"
   const detalle = [movimiento.descripcion ? movimiento.categoria : null, movimiento.nombre_cuenta, hora]
     .filter(Boolean)
     .join(" · ")

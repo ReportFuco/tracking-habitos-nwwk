@@ -28,7 +28,7 @@ export function TablaManager() {
           Macros por producto
         </h3>
         <p className="mt-1 text-sm leading-5 text-muted-foreground">
-          Tabla maestra con calorias y macros por porcion. Se administra desde el rol admin.
+          Tabla maestra con calorías y macros por porción. Se administra desde el rol admin.
         </p>
       </article>
 
@@ -49,8 +49,8 @@ export function TablaManager() {
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl bg-[color:var(--surface-lowest)] p-5 text-sm text-muted-foreground shadow-[var(--shadow-airy)]">
           {tablas.length === 0
-            ? "Aun no hay tablas nutricionales cargadas."
-            : "Sin resultados para tu busqueda."}
+            ? "Aún no hay tablas nutricionales cargadas."
+            : "Sin resultados para tu búsqueda."}
         </div>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -65,7 +65,7 @@ export function TablaManager() {
                     {tabla.nombre_producto ?? `Producto #${tabla.id_producto}`}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Porcion {tabla.porcion_cantidad ?? "—"} {tabla.porcion_unidad ?? ""}
+                    Porción {tabla.porcion_cantidad ?? "—"} {tabla.porcion_unidad ?? ""}
                   </p>
                 </div>
                 <span
@@ -80,7 +80,7 @@ export function TablaManager() {
               </div>
 
               <div className="mt-3 grid grid-cols-3 gap-2 text-[11px] text-muted-foreground">
-                <Macro label="Proteina" value={`${tabla.proteinas ?? "—"}g`} />
+                <Macro label="Proteína" value={`${tabla.proteinas ?? "—"}g`} />
                 <Macro label="Carbos" value={`${tabla.carbohidratos ?? "—"}g`} />
                 <Macro label="Grasas" value={`${tabla.grasas ?? "—"}g`} />
               </div>

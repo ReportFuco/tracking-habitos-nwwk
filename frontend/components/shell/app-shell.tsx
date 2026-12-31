@@ -80,7 +80,7 @@ export function AppShell({ children, variant = "user", sections }: AppShellProps
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-[1400px]">
-        <aside className={asideClassName} aria-label="Navegacion principal">
+        <aside className={asideClassName} aria-label="Navegación principal">
           <div className="flex h-16 items-center justify-between px-5">
             <BrandMark size="md" tone="inverse" />
             <Button
@@ -89,7 +89,7 @@ export function AppShell({ children, variant = "user", sections }: AppShellProps
               size="icon"
               className="text-[color:var(--sidebar-foreground)] hover:bg-[color:var(--sidebar-accent)] hover:text-[color:var(--sidebar-foreground)] md:hidden"
               onClick={() => setOpen(false)}
-              aria-label="Cerrar menu"
+              aria-label="Cerrar menú"
             >
               <X className="size-5" />
             </Button>

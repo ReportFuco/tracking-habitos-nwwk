@@ -58,7 +58,7 @@ export function FinanzasResumen() {
           </div>
           <Cifra etiqueta="Ingresos" valor={resumen ? formatCLP(resumen.ingreso_total) : null} marca="var(--ingreso)" />
           <Cifra
-            etiqueta={esMesActual ? "Proyeccion fin de mes" : "Balance"}
+            etiqueta={esMesActual ? "Proyección fin de mes" : "Balance"}
             valor={resumen ? formatCLP(esMesActual ? (resumen.proyeccion_gasto_fin_mes ?? resumen.gasto_total) : resumen.balance_total) : null}
             nota={esMesActual && resumen ? `Balance ${formatCLP(resumen.balance_total)}` : undefined}
           />
@@ -66,12 +66,12 @@ export function FinanzasResumen() {
       )}
 
       {/* Gasto dia a dia contra el promedio del mes. */}
-      <Card titulo="Gasto por dia" accion={<Link href="/app/finanzas/movimientos" className="text-sm font-semibold underline-offset-4 hover:underline">Ver movimientos</Link>}>
+      <Card titulo="Gasto por día" accion={<Link href="/app/finanzas/movimientos" className="text-sm font-semibold underline-offset-4 hover:underline">Ver movimientos</Link>}>
         {diaria ? (
           diaria.gasto_total > 0 ? (
             <>
               <ColumnChart
-                label={`Gasto por dia en ${nombreMes}`}
+                label={`Gasto por día en ${nombreMes}`}
                 height={170}
                 series={[{ key: "gasto", label: "Gasto", color: "var(--gasto)" }]}
                 currentColor="var(--foreground)"
@@ -94,11 +94,11 @@ export function FinanzasResumen() {
                   valor={diaria.promedio_gasto_diario ? formatCLP(diaria.promedio_gasto_diario) : "—"}
                 />
                 <Dato
-                  etiqueta="Dia mas caro"
+                  etiqueta="Día más caro"
                   valor={diaria.dia_mayor_gasto ? `${formatShortDate(diaria.dia_mayor_gasto.fecha)} · ${formatCLP(diaria.dia_mayor_gasto.gasto_total)}` : "—"}
                 />
                 <Dato
-                  etiqueta="Dias sin gastos"
+                  etiqueta="Días sin gastos"
                   valor={`${diaria.items.filter((item) => !item.es_futuro && item.dia <= diaria.dias_transcurridos && item.gasto_total === 0).length} de ${diaria.dias_transcurridos}`}
                 />
               </dl>
@@ -118,7 +118,7 @@ export function FinanzasResumen() {
           {categoriasQuery.data ? (
             categoriasQuery.data.items.length > 0 ? (
               <BarList
-                label={`Gasto por categoria en ${nombreMes}`}
+                label={`Gasto por categoría en ${nombreMes}`}
                 color="var(--gasto)"
                 formatValue={formatCLP}
                 items={categoriasQuery.data.items.map((item) => ({
@@ -140,10 +140,10 @@ export function FinanzasResumen() {
           {resumen && resumen.gasto_total > 0 ? <FijoVariable fijo={resumen.gasto_fijo_total} variable={resumen.gasto_variable_total} /> : null}
         </Card>
 
-        <Card titulo="Ultimos 6 meses">
+        <Card titulo="Últimos 6 meses">
           {tendenciaQuery.data ? (
             <ColumnChart
-              label="Ingresos y gastos de los ultimos seis meses"
+              label="Ingresos y gastos de los últimos seis meses"
               height={190}
               series={[
                 { key: "ingreso", label: "Ingresos", color: "var(--serie-ingreso)" },

@@ -7,14 +7,14 @@ export default function MarcasPage() {
     <div className="flex flex-col gap-6">
       <ContextNav
         crumbs={[
-          { label: "Administracion", href: "/administrador" },
+          { label: "Administración", href: "/administrador" },
           { label: "Marcas" },
         ]}
       />
       <PageHeader
-        eyebrow="Catalogo"
+        eyebrow="Catálogo"
         title="Marcas"
-        description="Catalogo maestro de marcas de productos."
+        description="Catálogo maestro de marcas de productos."
       />
       <MarcasManager />
     </div>

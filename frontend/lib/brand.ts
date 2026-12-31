@@ -4,7 +4,7 @@
 export const BRAND = {
   name: "Ritmo",
   tagline: "Tu vida, en bloques.",
-  description: "Finanzas, entrenamientos, compras y nutricion en un solo lugar.",
+  description: "Finanzas, entrenamientos, compras y nutrición en un solo lugar.",
   colors: {
     ink: "#111111",
     sun: "#f2b705",

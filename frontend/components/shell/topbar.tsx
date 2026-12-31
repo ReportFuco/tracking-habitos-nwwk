@@ -1,22 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { useQueryClient } from "@tanstack/react-query"
 import { ArrowLeft, LogOut, Menu, Shield } from "lucide-react"
-import { toast } from "sonner"
 import { BrandMark } from "@/components/brand/brand-mark"
 import { FullScreenLoader } from "@/components/feedback/loaders/full-screen-loader"
 import { ThemeToggle } from "@/components/theme/theme-toggle"
 import { Button } from "@/components/ui/button"
-import { clearStoredSession } from "@/lib/auth-session"
-import { olvidarRuta } from "@/lib/ultima-ruta"
 import { cn } from "@/lib/utils"
-import { pendientesDe } from "@/lib/bandeja-salida"
-import { clearPersistedQueryCache } from "@/lib/query-persistence"
-import { AuthAPI } from "@/modules/auth/api/auth.api"
-import { disableCurrentDeviceNotifications } from "@/modules/notifications/api/notifications.api"
+import { useCerrarSesion } from "@/modules/auth/hooks/useCerrarSesion"
 import type { UsuarioProfile } from "@/modules/auth/types/auth"
 
 interface TopbarProps {
@@ -32,31 +23,7 @@ export function Topbar({
   variant = "user",
   showMenuButton = true,
 }: TopbarProps) {
-  const router = useRouter()
-  const queryClient = useQueryClient()
-  const [closingSession, setClosingSession] = useState(false)
-
-  const handleLogout = async () => {
-    setClosingSession(true)
-    try {
-      await disableCurrentDeviceNotifications()
-      await AuthAPI.logout()
-    } catch {
-      // sesion local se limpia igualmente
-    }
-    // Lo que no alcanzo a subir queda guardado a nombre de este usuario.
-    const sinSubir = pendientesDe(queryClient).length
-    clearStoredSession()
-    olvidarRuta()
-    queryClient.clear()
-    await clearPersistedQueryCache()
-    toast.success("Sesion cerrada", {
-      description: sinSubir
-        ? "Quedaron registros sin subir en este dispositivo. Se envían cuando vuelvas a entrar."
-        : undefined,
-    })
-    router.replace("/login")
-  }
+  const { cerrando, cerrarSesion } = useCerrarSesion()
 
   const initials = profile
     ? `${profile.nombre?.[0] ?? ""}${profile.apellido?.[0] ?? ""}`.toUpperCase() || "?"
@@ -64,9 +31,9 @@ export function Topbar({
 
   return (
     <>
-      {closingSession ? (
+      {cerrando ? (
         <div className="fixed inset-0 z-50">
-          <FullScreenLoader accent="brick" label="Cerrando sesion..." mode="session" />
+          <FullScreenLoader accent="brick" label="Cerrando sesión..." mode="session" />
         </div>
       ) : null}
 
@@ -89,7 +56,7 @@ export function Topbar({
             size="icon"
             className="md:hidden"
             onClick={onMenu}
-            aria-label="Abrir menu"
+            aria-label="Abrir menú"
           >
             <Menu className="size-5" />
           </Button>
@@ -150,8 +117,8 @@ export function Topbar({
           {profile?.is_superuser && variant === "user" ? (
             <Link
               href="/administrador"
-              aria-label="Panel de administracion"
-              title="Panel de administracion"
+              aria-label="Panel de administración"
+              title="Panel de administración"
               className="flex size-9 items-center justify-center rounded-md bg-highlight text-highlight-foreground transition hover:opacity-85"
             >
               <Shield className="size-4" />
@@ -162,10 +129,12 @@ export function Topbar({
             type="button"
             variant="ghost"
             size="icon"
-            onClick={handleLogout}
-            disabled={closingSession}
-            aria-label="Cerrar sesion"
-            title="Cerrar sesion"
+            // En el telefono quedaba pegado al avatar y se tocaba sin querer: ahi vive en Perfil.
+            className={variant === "user" ? "hidden lg:inline-flex" : undefined}
+            onClick={cerrarSesion}
+            disabled={cerrando}
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
           >
             <LogOut className="size-4" />
           </Button>

@@ -4,7 +4,7 @@ import { getFriendlyErrorMessage } from "@/lib/error-messages"
 // TanStack usa networkMode "online" por defecto: sin este chequeo, una mutation sin
 // cola offline queda pending+paused hasta reconectar y mutateAsync nunca resuelve.
 export const OFFLINE_ACTION_MESSAGE =
-  "Esta acción necesita conexión a internet. Probá de nuevo cuando tengas señal."
+  "Esta acción necesita conexión a internet. Prueba de nuevo cuando tengas señal."
 
 export const isAppOffline = () => !onlineManager.isOnline()
 

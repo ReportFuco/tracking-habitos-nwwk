@@ -101,8 +101,8 @@ export function EjercicioFormDialog({
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
               {editando
-                ? "Los cambios se aplican solo a este ejercicio del catalogo."
-                : "Se agrega al catalogo y queda disponible al registrar series."}
+                ? "Los cambios se aplican solo a este ejercicio del catálogo."
+                : "Se agrega al catálogo y queda disponible al registrar series."}
             </DialogDescription>
           </div>
 
@@ -117,7 +117,7 @@ export function EjercicioFormDialog({
             />
           </FieldGroup>
 
-          <FieldGroup label="Musculo">
+          <FieldGroup label="Músculo">
             <SearchableCombobox
               value={form.id_musculo}
               onChange={(valor) =>
@@ -128,23 +128,23 @@ export function EjercicioFormDialog({
                 }))
               }
               options={musculoOptions}
-              placeholder="Selecciona musculo"
+              placeholder="Selecciona músculo"
               searchPlaceholder="Buscar..."
               allowClear={false}
             />
           </FieldGroup>
 
-          <FieldGroup label="Subcategoria">
+          <FieldGroup label="Subcategoría">
             <SearchableCombobox
               value={form.id_subcategoria_musculo}
               onChange={(valor) =>
                 setForm((previo) => ({ ...previo, id_subcategoria_musculo: valor }))
               }
               options={subcategoriaOptions}
-              placeholder={form.id_musculo ? "Selecciona zona" : "Primero elige musculo"}
+              placeholder={form.id_musculo ? "Selecciona zona" : "Primero elige músculo"}
               searchPlaceholder="Buscar..."
               disabled={!form.id_musculo}
-              disabledMessage="Primero elige musculo"
+              disabledMessage="Primero elige músculo"
               allowClear={false}
             />
           </FieldGroup>

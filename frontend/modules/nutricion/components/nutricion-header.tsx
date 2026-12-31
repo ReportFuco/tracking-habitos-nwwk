@@ -12,7 +12,7 @@ interface NutricionHeaderProps {
 export function NutricionHeader({ title, description, action = ANOTAR }: NutricionHeaderProps) {
   return (
     <ModuleHeader
-      back={{ href: "/app/nutricion", label: "Nutricion" }}
+      back={{ href: "/app/nutricion", label: "Nutrición" }}
       title={title}
       description={description}
       action={action}

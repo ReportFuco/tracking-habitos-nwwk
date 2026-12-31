@@ -31,15 +31,15 @@ const cards: AdminCard[] = [
   },
   {
     title: "Bancos",
-    description: "Catalogo maestro de bancos.",
+    description: "Catálogo maestro de bancos.",
     href: "/administrador/finanzas/bancos",
     icon: Building2,
     accentColor: "var(--module-finanzas)",
     ready: true,
   },
   {
-    title: "Categorias",
-    description: "Categorias por defecto que ven todos los usuarios.",
+    title: "Categorías",
+    description: "Categorías por defecto que ven todos los usuarios.",
     href: "/administrador/finanzas/categorias",
     icon: Tag,
     accentColor: "var(--module-finanzas)",
@@ -47,7 +47,7 @@ const cards: AdminCard[] = [
   },
   {
     title: "Gimnasios",
-    description: "Catalogo de gimnasios usados en entrenamientos.",
+    description: "Catálogo de gimnasios usados en entrenamientos.",
     href: "/administrador/entrenamientos/gimnasios",
     icon: Dumbbell,
     accentColor: "var(--module-entrenamientos)",
@@ -55,7 +55,7 @@ const cards: AdminCard[] = [
   },
   {
     title: "Marcas",
-    description: "Catalogo de marcas para productos.",
+    description: "Catálogo de marcas para productos.",
     href: "/administrador/marcas",
     icon: Tag,
     accentColor: "var(--module-compras)",
@@ -63,7 +63,7 @@ const cards: AdminCard[] = [
   },
   {
     title: "Productos",
-    description: "Catalogo compartido y propuestas de usuarios por revisar.",
+    description: "Catálogo compartido y propuestas de usuarios por revisar.",
     href: "/administrador/productos",
     icon: Package,
     accentColor: "var(--module-compras)",
@@ -79,7 +79,7 @@ const cards: AdminCard[] = [
   },
   {
     title: "Ejercicios",
-    description: "Catalogo de ejercicios para sesiones de fuerza.",
+    description: "Catálogo de ejercicios para sesiones de fuerza.",
     href: "/administrador/entrenamientos/ejercicios",
     icon: Dumbbell,
     accentColor: "var(--module-entrenamientos)",
@@ -92,8 +92,8 @@ export default function AdministradorPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         eyebrow="Panel"
-        title="Administracion"
-        description="Catalogos maestros y gestion de usuarios del sistema."
+        title="Administración"
+        description="Catálogos maestros y gestión de usuarios del sistema."
       />
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -122,7 +122,7 @@ export default function AdministradorPage() {
                 </div>
               </div>
               <span className="inline-flex items-center gap-2 font-label text-xs uppercase tracking-wider text-muted-foreground">
-                {card.ready ? "Abrir" : "En construccion"}
+                {card.ready ? "Abrir" : "En construcción"}
                 <ArrowRight className="size-3" />
               </span>
             </Link>

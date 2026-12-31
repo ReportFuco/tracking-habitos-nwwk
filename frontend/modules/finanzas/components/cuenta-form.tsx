@@ -130,7 +130,7 @@ export function CuentaFormCard() {
   const productoDisabledMessage = !form.id_banco
     ? "Primero selecciona un banco"
     : productos.length === 0 && !loadingProductos
-      ? "Este banco aun no tiene productos"
+      ? "Este banco aún no tiene productos"
       : undefined
 
   return (
@@ -151,7 +151,7 @@ export function CuentaFormCard() {
               <Building2 className="size-4" />
             </span>
             <p className="text-sm leading-6 text-foreground/80">
-              Un nombre claro en la cuenta ayuda a reconocerla despues en cada movimiento.
+              Un nombre claro en la cuenta ayuda a reconocerla después en cada movimiento.
             </p>
           </div>
         </div>
@@ -228,7 +228,7 @@ export function CuentaFormCard() {
         <FormNote>
           El producto financiero define el banco y el tipo comercial real de la cuenta
           (CuentaRUT, Cuenta Corriente, CMR, etc). Si no ves el producto que buscas, pide que
-          un administrador lo cargue en el catalogo.
+          un administrador lo cargue en el catálogo.
         </FormNote>
 
         <FormSubmitBar>

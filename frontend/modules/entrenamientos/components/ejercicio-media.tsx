@@ -121,20 +121,23 @@ export function EjercicioAnimacion({
           onClick={() => setAnimando((previo) => !previo)}
           aria-label={
             mostrandoAnimacion
-              ? "Pausar la animacion del ejercicio"
-              : "Reproducir la animacion del ejercicio"
+              ? "Pausar la animación del ejercicio"
+              : "Reproducir la animación del ejercicio"
           }
           className={
             mostrandoAnimacion
               ? // Con la animacion corriendo el control se corre a una esquina para no
                 // tapar la demostracion. Queda siempre visible: en el telefono no hay
                 // hover que lo revele.
-                "absolute right-1.5 bottom-1.5 flex size-11 touch-manipulation items-center justify-center rounded-full bg-foreground/50 text-background transition hover:bg-foreground/70 focus-visible:ring-2 focus-visible:ring-background focus-visible:outline-none motion-reduce:transition-none"
+                "group absolute right-0 bottom-0 flex size-11 touch-manipulation items-end justify-end rounded-xl p-1 text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               : "absolute inset-0 flex touch-manipulation items-center justify-center rounded-xl bg-foreground/35 text-background transition hover:bg-foreground/45 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-background focus-visible:outline-none motion-reduce:transition-none"
           }
         >
           {mostrandoAnimacion ? (
-            <Pause className="size-4" aria-hidden />
+            // Se toca en 44px pero se ve chico: en la ficha de la serie tapaba el movimiento.
+            <span className="flex size-6 items-center justify-center rounded-full bg-foreground/50 transition group-hover:bg-foreground/70 motion-reduce:transition-none">
+              <Pause className="size-3" aria-hidden />
+            </span>
           ) : (
             <Play className="size-7" aria-hidden />
           )}

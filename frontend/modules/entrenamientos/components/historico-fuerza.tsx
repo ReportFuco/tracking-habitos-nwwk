@@ -1,7 +1,8 @@
 "use client"
 
-import { type CSSProperties, useEffect, useMemo, useState } from "react"
-import { CalendarCheck, ChevronRight, Flame } from "lucide-react"
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react"
+import { ArrowUp, CalendarCheck, ChevronRight, Flame, LoaderCircle } from "lucide-react"
+import { toast } from "sonner"
 import {
   Table,
   TableBody,
@@ -10,9 +11,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { isAppOffline, OFFLINE_ACTION_MESSAGE } from "@/lib/online-only"
+import { getFriendlyErrorMessage } from "@/lib/error-messages"
 import { cn } from "@/lib/utils"
 import {
   esConMancuernas,
+  formatearPeso,
   ordenarSeries,
 } from "@/modules/entrenamientos/components/activo/shared"
 import {
@@ -44,17 +48,28 @@ const formatDateShort = (value: string) => {
   }
 }
 
+const irA = (elemento: HTMLElement | null) => {
+  if (!elemento || window.matchMedia("(min-width: 80rem)").matches) return
+  const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  elemento.scrollIntoView({ behavior: reducido ? "auto" : "smooth", block: "start" })
+}
+
 export function HistoricoFuerza() {
   const { entrenamientosFuerza, fetchEntrenosFuerza, fetchDetalleEntrenoFuerza, loading } = useEntrenamientos()
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [detail, setDetail] = useState<Awaited<ReturnType<typeof fetchDetalleEntrenoFuerza>> | null>(null)
+  const [cargandoId, setCargandoId] = useState<number | null>(null)
+  const [mostrarDetalle, setMostrarDetalle] = useState(0)
+  const ultimaPedida = useRef<number | null>(null)
+  const seccionDetalle = useRef<HTMLElement | null>(null)
+  const seccionLista = useRef<HTMLElement | null>(null)
+  const tituloDetalle = useRef<HTMLHeadingElement | null>(null)
   const [semana, setSemana] = useState(() => inicioDeSemana(new Date()))
 
   useEffect(() => {
-    if (entrenamientosFuerza.length === 0) {
-      void fetchEntrenosFuerza()
-    }
-  }, [entrenamientosFuerza.length, fetchEntrenosFuerza])
+    // Siempre: con la lista del cache faltaba el entreno recien cerrado. Si falla, queda esa.
+    fetchEntrenosFuerza().catch(() => {})
+  }, [fetchEntrenosFuerza])
 
   const sesionesCerradas = entrenamientosFuerza.filter((entreno) => entreno.estado !== "activo")
   // El calendario marca tambien la sesion en curso: hoy ya se entreno aunque no se cierre.
@@ -79,10 +94,32 @@ export function HistoricoFuerza() {
   const totalSeriesDetalle = detail?.series?.length ?? 0
 
   const handleSelect = async (idEntrenamientoFuerza: number) => {
-    const data = await fetchDetalleEntrenoFuerza(idEntrenamientoFuerza)
-    setSelectedId(idEntrenamientoFuerza)
-    setDetail(data)
+    ultimaPedida.current = idEntrenamientoFuerza
+    setCargandoId(idEntrenamientoFuerza)
+    try {
+      const data = await fetchDetalleEntrenoFuerza(idEntrenamientoFuerza)
+      // Si mientras tanto se toco otra sesion, manda la ultima.
+      if (ultimaPedida.current !== idEntrenamientoFuerza) return
+      setSelectedId(idEntrenamientoFuerza)
+      setDetail(data)
+      setMostrarDetalle((previo) => previo + 1)
+    } catch (error) {
+      if (ultimaPedida.current !== idEntrenamientoFuerza) return
+      toast.error("No pudimos abrir la sesión", {
+        description: isAppOffline() ? OFFLINE_ACTION_MESSAGE : getFriendlyErrorMessage(error),
+      })
+    } finally {
+      if (ultimaPedida.current === idEntrenamientoFuerza) setCargandoId(null)
+    }
   }
+
+  // En una columna el detalle queda bajo la lista, fuera de pantalla: sin llevar hasta ahi,
+  // tocar una sesion parecia no hacer nada.
+  useEffect(() => {
+    if (mostrarDetalle === 0) return
+    tituloDetalle.current?.focus({ preventScroll: true })
+    irA(seccionDetalle.current)
+  }, [mostrarDetalle])
 
   return (
     <section className="grid gap-4 sm:gap-6 xl:grid-cols-[1.08fr_0.92fr]">
@@ -151,7 +188,10 @@ export function HistoricoFuerza() {
           onSeleccionarSemana={setSemana}
         />
 
-        <section className="rounded-2xl bg-[color:var(--surface-low)] p-4 sm:rounded-3xl sm:p-6">
+        <section
+          ref={seccionLista}
+          className="scroll-mt-[calc(var(--app-header-h)+0.75rem)] rounded-2xl bg-[color:var(--surface-low)] p-4 sm:rounded-3xl sm:p-6"
+        >
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-2">
             <div>
               <p className="font-label text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground sm:text-[0.7rem] sm:tracking-[0.22em]">
@@ -166,7 +206,7 @@ export function HistoricoFuerza() {
             </div>
             <p className="text-sm text-muted-foreground">
               {sesionesSemana.length}{" "}
-              {sesionesSemana.length === 1 ? "sesion cerrada" : "sesiones cerradas"}
+              {sesionesSemana.length === 1 ? "sesión cerrada" : "sesiones cerradas"}
             </p>
           </div>
 
@@ -176,7 +216,7 @@ export function HistoricoFuerza() {
             </div>
           ) : sesionesCerradas.length === 0 ? (
             <div className="mt-4 rounded-xl bg-[color:var(--surface-lowest)] p-5 text-sm leading-6 text-muted-foreground shadow-[var(--shadow-airy)] sm:mt-6 sm:rounded-2xl sm:p-6">
-              Todavia no tienes entrenamientos anteriores. Cuando cierres una sesion activa, aparecera aqui.
+              Todavía no tienes entrenamientos anteriores. Cuando cierres una sesión activa, aparecerá aquí.
             </div>
           ) : sesionesSemana.length === 0 ? (
             <div
@@ -192,7 +232,7 @@ export function HistoricoFuerza() {
                   <TableHeader>
                     <TableRow className="border-0 bg-[color:var(--surface-low)] hover:bg-transparent">
                       <TableHead className="px-8 py-4 font-label text-[10px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
-                        Sesion
+                        Sesión
                       </TableHead>
                       <TableHead className="px-6 py-4 font-label text-[10px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
                         Gimnasio
@@ -231,7 +271,7 @@ export function HistoricoFuerza() {
                           <TableCell className="px-8 py-5 align-top">
                             <div className="space-y-1">
                               <p className="font-medium text-foreground">
-                                Sesion #{entreno.id_entrenamiento_fuerza}
+                                Sesión #{entreno.id_entrenamiento_fuerza}
                               </p>
                               <p className="text-sm text-muted-foreground">
                                 {formatDate(entreno.inicio_at)}
@@ -299,7 +339,14 @@ export function HistoricoFuerza() {
                               {formatDateShort(entreno.inicio_at)}
                             </p>
                           </div>
-                          <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground" />
+                          {cargandoId === entreno.id_entrenamiento_fuerza ? (
+                            <LoaderCircle
+                              className="mt-1 size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
+                              aria-label="Cargando"
+                            />
+                          ) : (
+                            <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                          )}
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -327,13 +374,20 @@ export function HistoricoFuerza() {
         </section>
       </div>
 
-      <section className="rounded-2xl bg-[color:var(--surface-low)] p-4 sm:rounded-3xl sm:p-6">
+      <section
+        ref={seccionDetalle}
+        className="scroll-mt-[calc(var(--app-header-h)+0.75rem)] rounded-2xl bg-[color:var(--surface-low)] p-4 sm:rounded-3xl sm:p-6"
+      >
         <div>
           <p className="font-label text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground sm:text-[0.7rem] sm:tracking-[0.22em]">
             Detalle
           </p>
-          <h3 className="mt-1 text-lg font-semibold tracking-tight text-foreground sm:mt-2 sm:text-2xl">
-            Sesion seleccionada
+          <h3
+            ref={tituloDetalle}
+            tabIndex={-1}
+            className="mt-1 text-lg font-semibold tracking-tight text-foreground outline-none sm:mt-2 sm:text-2xl"
+          >
+            Sesión seleccionada
           </h3>
         </div>
 
@@ -353,7 +407,7 @@ export function HistoricoFuerza() {
                       color: "var(--module-entrenamientos)",
                     }}
                   >
-                    Sesion #{selectedId}
+                    Sesión #{selectedId}
                   </span>
                   <h4 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
                     {detail.nombre_gimnasio ?? "Sin gimnasio"}
@@ -384,7 +438,7 @@ export function HistoricoFuerza() {
               <div className="space-y-2 sm:space-y-3">
                 {seriesDetalle.length === 0 ? (
                   <div className="rounded-xl bg-[color:var(--surface-lowest)] p-5 text-sm leading-6 text-muted-foreground shadow-[var(--shadow-airy)] sm:rounded-2xl sm:p-6">
-                    Esta sesion no tiene series registradas.
+                    Esta sesión no tiene series registradas.
                   </div>
                 ) : (
                   seriesDetalle.map((serie, indice) => (
@@ -428,7 +482,7 @@ export function HistoricoFuerza() {
                         </div>
                         <div className="shrink-0 text-right">
                           <p className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                            {serie.cantidad_peso}{" "}
+                            {formatearPeso(serie.cantidad_peso)}{" "}
                             <span className="text-sm text-muted-foreground">
                               {esConMancuernas(serie.equipamiento_ejercicio) ? "kg c/u" : "kg"}
                             </span>
@@ -445,10 +499,19 @@ export function HistoricoFuerza() {
                   ))
                 )}
               </div>
+
+              <button
+                type="button"
+                onClick={() => irA(seccionLista.current)}
+                className="flex min-h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-xl bg-[color:var(--surface-lowest)] text-sm font-medium text-foreground shadow-[var(--shadow-airy)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none xl:hidden"
+              >
+                <ArrowUp className="size-4" aria-hidden />
+                Volver a las sesiones
+              </button>
             </div>
           ) : (
             <div className="rounded-xl bg-[color:var(--surface-lowest)] p-5 text-sm leading-6 text-muted-foreground shadow-[var(--shadow-airy)] sm:rounded-2xl sm:p-6">
-              Selecciona una sesion del listado para revisar su detalle y las series asociadas.
+              Selecciona una sesión del listado para revisar su detalle y las series asociadas.
             </div>
           )}
         </div>

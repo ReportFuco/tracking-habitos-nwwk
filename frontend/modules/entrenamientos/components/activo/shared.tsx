@@ -2,6 +2,7 @@
 
 import { useId } from "react"
 import { Minus, Plus } from "lucide-react"
+import { conComa, formatearDecimal, normalizarDecimal, normalizarEntero } from "@/lib/decimal"
 import { cn } from "@/lib/utils"
 import type {
   EjercicioResponse,
@@ -131,9 +132,8 @@ export const mediaDeSerie = (
 export const musculoDeSerie = (serie: SerieFuerzaResponse) =>
   serie.tipo_ejercicio?.trim() || SIN_GRUPO
 
-/** Formatea 62.5 como "62,5" y 60 como "60": el peso se lee de un vistazo entre series. */
-export const formatearPeso = (valor: number) =>
-  Number.isInteger(valor) ? String(valor) : valor.toFixed(1).replace(".", ",")
+/** Formatea 61.25 como "61,25" y 60 como "60": el peso se lee de un vistazo entre series. */
+export const formatearPeso = formatearDecimal
 
 /**
  * Ejercicios con un par de mancuernas: el peso se anota por mancuerna, que es lo que
@@ -246,16 +246,16 @@ export function CampoNumerico({
         </button>
         <input
           id={inputId}
-          type="number"
+          // De texto y no "number": ese tipo descarta la coma del teclado del iPhone.
+          type="text"
           inputMode={decimales ? "decimal" : "numeric"}
-          min={minimo}
-          // El paso es solo el de los botones: con step={2.5} el navegador rechazaba al
-          // enviar cualquier peso que no fuera multiplo (36 kg daba "valor no valido").
-          step={decimales ? "any" : paso}
-          value={valor}
+          autoComplete="off"
+          value={conComa(valor)}
           disabled={disabled}
-          onChange={(evento) => onChange(evento.target.value)}
-          className="h-14 min-w-0 flex-1 rounded-lg border-0 bg-surface-lowest px-2 text-center text-2xl font-semibold tracking-tight text-foreground shadow-(--shadow-airy) outline-none transition motion-reduce:transition-none placeholder:font-normal placeholder:text-muted-foreground focus:ring-2 focus:ring-ring [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          onChange={(evento) =>
+            onChange((decimales ? normalizarDecimal : normalizarEntero)(evento.target.value))
+          }
+          className="h-14 min-w-0 flex-1 rounded-lg border-0 bg-surface-lowest px-2 text-center text-2xl font-semibold tracking-tight text-foreground shadow-(--shadow-airy) outline-none transition motion-reduce:transition-none placeholder:font-normal placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
           placeholder="0"
         />
         <button

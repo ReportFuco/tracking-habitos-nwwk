@@ -4,7 +4,7 @@ import { EntrenoFuerzaFormCard } from "@/modules/entrenamientos/components/entre
 export default function RegistrarEntrenamientoPage() {
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
-      <EntrenamientosHeader title="Registrar entrenamiento" description="Abre una sesion en gym y dejala marcada como activa para cargar ahi mismo las series." sinAccion />
+      <EntrenamientosHeader title="Registrar entrenamiento" description="Abre una sesión en gym y déjala marcada como activa para cargar ahí mismo las series." sinAccion />
       <EntrenoFuerzaFormCard />
     </div>
   )

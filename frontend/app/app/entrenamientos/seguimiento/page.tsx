@@ -4,7 +4,7 @@ import { SeguimientoView } from "@/modules/entrenamientos/components/seguimiento
 export default function SeguimientoEntrenamientosPage() {
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
-      <EntrenamientosHeader title="Seguimiento" description="La carga de cada musculo en tu cuerpo y lo que te sugiere tu asistente." />
+      <EntrenamientosHeader title="Seguimiento" description="La carga de cada músculo en tu cuerpo y lo que te sugiere tu asistente." />
       <SeguimientoView />
     </div>
   )

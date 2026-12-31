@@ -8,12 +8,12 @@ export default function OfflinePage() {
       <section className="flex w-full max-w-md flex-col items-start gap-5">
         <BrandMark size="sm" />
         <span className="rounded-sm bg-highlight px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-highlight-foreground">
-          Sin conexion
+          Sin conexión
         </span>
-        <h1 className="font-display text-4xl leading-[1.02]">Sin senal, pero no perdiste nada.</h1>
+        <h1 className="font-display text-4xl leading-[1.02]">Sin señal, pero no perdiste nada.</h1>
         <p className="text-sm leading-6 text-muted-foreground">
-          Los gastos y las series que anotes sin internet quedan guardados en el telefono y se
-          envian solos cuando vuelva la conexion.
+          Los gastos y las series que anotes sin internet quedan guardados en el teléfono y se
+          envían solos cuando vuelva la conexión.
         </p>
         <Link
           href="/app/dashboard"

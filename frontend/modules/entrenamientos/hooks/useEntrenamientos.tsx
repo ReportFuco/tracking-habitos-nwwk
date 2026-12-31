@@ -5,7 +5,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useState 
 import { AxiosError } from "axios"
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { getFriendlyErrorMessage } from "@/lib/error-messages"
-import { runOnlineOnlyAction } from "@/lib/online-only"
+import { isAppOffline, OFFLINE_ACTION_MESSAGE, runOnlineOnlyAction } from "@/lib/online-only"
 import { pendientesDe } from "@/lib/bandeja-salida"
 import { quitarFallido } from "@/lib/sync-fallidos"
 import { queryKeys } from "@/lib/query-keys"
@@ -233,12 +233,23 @@ const useEntrenamientosState = () => {
       staleTime: THIRTY_SECONDS,
     }), [queryClient])
 
-  const fetchDetalleEntrenoFuerza = useCallback((idEntrenamientoFuerza: number) =>
-    queryClient.fetchQuery({
-      queryKey: queryKeys.entrenamientos.fuerzaDetalle(idEntrenamientoFuerza),
+  const fetchDetalleEntrenoFuerza = useCallback(async (idEntrenamientoFuerza: number) => {
+    const queryKey = queryKeys.entrenamientos.fuerzaDetalle(idEntrenamientoFuerza)
+    // Sin red fetchQuery queda en pausa y no responde nunca: se usa lo ya visto o se avisa.
+    if (isAppOffline()) {
+      const guardado =
+        queryClient.getQueryData<
+          Awaited<ReturnType<typeof EntrenamientosAPI.getEntrenoFuerzaDetalle>>
+        >(queryKey)
+      if (guardado) return guardado
+      throw new Error(OFFLINE_ACTION_MESSAGE)
+    }
+    return queryClient.fetchQuery({
+      queryKey,
       queryFn: () => EntrenamientosAPI.getEntrenoFuerzaDetalle(idEntrenamientoFuerza),
       staleTime: ONE_MINUTE,
-    }), [queryClient])
+    })
+  }, [queryClient])
 
   const error =
     gimnasiosQuery.error ??

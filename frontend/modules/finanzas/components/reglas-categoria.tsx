@@ -34,7 +34,7 @@ export function ReglasCategoria() {
     if (patron.trim().length < 3 || !idCategoria) return
     try {
       await reglasQuery.guardar.mutateAsync([{ patron: patron.trim(), id_categoria: Number(idCategoria) }])
-      toast.success(`Lo que diga «${patron.trim()}» se anotara solo`)
+      toast.success(`Lo que diga «${patron.trim()}» se anotará solo`)
       setPatron("")
     } catch (error) {
       toast.error("No pudimos guardar la regla", { description: getFriendlyErrorMessage(error) })
@@ -51,10 +51,10 @@ export function ReglasCategoria() {
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-[color:var(--surface-lowest)] p-4 shadow-[var(--shadow-airy)] sm:p-5">
-      <h2 className={tituloClass}>Categoria automatica por comercio</h2>
+      <h2 className={tituloClass}>Categoría automática por comercio</h2>
       <p className="text-sm text-muted-foreground">
-        Si un gasto llega sin categoria o como «Otros» (por ejemplo desde el Atajo de Wallet) y su descripcion contiene el
-        texto, se anota en esa categoria.
+        Si un gasto llega sin categoría o como «Otros» (por ejemplo desde el Atajo de Wallet) y su descripción contiene el
+        texto, se anota en esa categoría.
       </p>
       <form onSubmit={agregar} className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor="regla-patron" className="sr-only">
@@ -69,7 +69,7 @@ export function ReglasCategoria() {
           className={inputClass}
         />
         <label htmlFor="regla-categoria" className="sr-only">
-          Categoria
+          Categoría
         </label>
         <select
           id="regla-categoria"
@@ -77,7 +77,7 @@ export function ReglasCategoria() {
           onChange={(event) => setIdCategoria(event.target.value)}
           className={`${inputClass} sm:max-w-48`}
         >
-          <option value="">Categoria...</option>
+          <option value="">Categoría...</option>
           {categorias.map((categoria) => (
             <option key={categoria.id_categoria} value={categoria.id_categoria}>
               {categoria.nombre}
@@ -97,7 +97,7 @@ export function ReglasCategoria() {
       {reglasQuery.isLoading ? (
         <p className="text-sm text-muted-foreground">Cargando...</p>
       ) : reglas.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aun no hay reglas.</p>
+        <p className="text-sm text-muted-foreground">Aún no hay reglas.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {Object.entries(porCategoria).map(([categoria, grupo]) => (

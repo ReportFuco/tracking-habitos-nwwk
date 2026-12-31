@@ -21,8 +21,8 @@ describe("MobileBottomNav", () => {
   })
 
   it.each([
-    ["/administrador/productos", "Catalogo"],
-    ["/administrador/tablas-nutricionales/3", "Catalogo"],
+    ["/administrador/productos", "Catálogo"],
+    ["/administrador/tablas-nutricionales/3", "Catálogo"],
     ["/administrador/finanzas/categorias", "Finanzas"],
     ["/administrador", "Resumen"],
   ])("%s activa %s", (pathname, label) => {

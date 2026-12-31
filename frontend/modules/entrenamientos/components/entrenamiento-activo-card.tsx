@@ -354,16 +354,16 @@ export function EntrenamientoActivoCard() {
     const resultado = await cerrarEntrenoFuerzaActivo()
 
     if (resultado.ok) {
-      toast.success(resultado.queued ? "Entrenamiento guardado en el teléfono" : "Sesion cerrada", {
+      toast.success(resultado.queued ? "Entrenamiento guardado en el teléfono" : "Sesión cerrada", {
         description: resultado.queued
           ? "Se sube solo cuando haya buena señal."
-          : "Tu entrenamiento ya paso al historico.",
+          : "Tu entrenamiento ya paso al histórico.",
       })
       router.push("/app/entrenamientos")
       return
     }
 
-    toast.error("No pudimos cerrar la sesion", { description: resultado.message })
+    toast.error("No pudimos cerrar la sesión", { description: resultado.message })
   }
 
   if (!entrenamientoActivo) {
@@ -371,13 +371,13 @@ export function EntrenamientoActivoCard() {
       <section className="rounded-2xl bg-surface-low p-4 sm:rounded-3xl sm:p-6">
         <div className="rounded-4xl p-5 shadow-(--shadow-airy) sm:rounded-2xl sm:p-6">
           <p className="font-label text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground sm:text-[0.72rem] sm:tracking-[0.24em]">
-            Sin sesion activa
+            Sin sesión activa
           </p>
           <h2 className="mt-2 text-xl leading-tight font-semibold tracking-[-0.02em] text-foreground sm:mt-3 sm:text-3xl sm:tracking-[-0.03em]">
-            Todavia no hay un entrenamiento en curso.
+            Todavía no hay un entrenamiento en curso.
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-            Primero abre tu entrenamiento y luego vuelve aqui para empezar a registrar tus
+            Primero abre tu entrenamiento y luego vuelve aquí para empezar a registrar tus
             series.
           </p>
           <Button
@@ -409,7 +409,7 @@ export function EntrenamientoActivoCard() {
                 style={{ background: "var(--module-entrenamientos)" }}
                 aria-hidden
               />
-              Sesion en curso
+              Sesión en curso
             </p>
             <p className="mt-1 truncate text-lg font-semibold tracking-tight text-foreground sm:text-xl">
               {entrenamientoActivo.nombre_gimnasio ?? "Entrenamiento actual"}
@@ -554,7 +554,7 @@ export function EntrenamientoActivoCard() {
                 titulo={modo.tipo === "reasignar" ? "Cambiar ejercicio" : "Nueva serie"}
                 descripcion={
                   modo.tipo === "reasignar"
-                    ? "Elige a que ejercicio corresponde la serie que estas corrigiendo."
+                    ? "Elige a qué ejercicio corresponde la serie que estás corrigiendo."
                     : "Elige el grupo muscular y toca el ejercicio que vas a registrar."
                 }
                 onCancelar={
@@ -580,7 +580,7 @@ export function EntrenamientoActivoCard() {
           <div className="flex items-center justify-between gap-3 px-1">
             <div>
               <p className="text-sm font-semibold text-foreground">Lo que llevas hoy</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">Edita o repite desde aqui.</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Edita o repite desde aquí.</p>
             </div>
             <span className="text-xs text-muted-foreground">
               {total} {total === 1 ? "serie" : "series"}
@@ -613,13 +613,13 @@ export function EntrenamientoActivoCard() {
           <div className="bg-[color-mix(in_oklch,var(--primary)_8%,var(--surface-lowest))] px-5 py-5 sm:px-7 sm:py-6">
             <DialogHeader className="text-left">
               <p className="font-label text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground sm:text-[0.72rem] sm:tracking-[0.24em]">
-                Confirmacion
+                Confirmación
               </p>
               <DialogTitle className="mt-2 text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl sm:tracking-[-0.03em]">
-                Estas seguro de cerrar el entrenamiento?
+                ¿Seguro que quieres cerrar el entrenamiento?
               </DialogTitle>
               <DialogDescription className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground sm:mt-3">
-                Si cierras la sesion ahora, este entrenamiento pasara al historico y dejaras
+                Si cierras la sesión ahora, este entrenamiento pasará al histórico y dejarás
                 de registrar series en curso.
               </DialogDescription>
             </DialogHeader>
@@ -631,7 +631,7 @@ export function EntrenamientoActivoCard() {
                 {entrenamientoActivo.nombre_gimnasio ?? "Entrenamiento actual"}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {total} serie{total === 1 ? "" : "s"} registradas en esta sesion.
+                {total} serie{total === 1 ? "" : "s"} registradas en esta sesión.
               </p>
             </div>
 

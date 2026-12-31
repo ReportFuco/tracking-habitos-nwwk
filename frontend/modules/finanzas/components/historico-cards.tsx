@@ -34,7 +34,7 @@ export function HistoricoCards() {
         <CardContent>
           <div className="space-y-3 md:hidden">
             {cuentas.length === 0 && (
-              <p className="text-sm text-muted-foreground">No hay cuentas registradas aun.</p>
+              <p className="text-sm text-muted-foreground">No hay cuentas registradas aún.</p>
             )}
             {cuentas.map((cuenta) => (
               <div key={cuenta.id_cuenta} className="rounded-lg border p-3">
@@ -70,10 +70,10 @@ export function HistoricoCards() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Historico de Movimientos</CardTitle>
+          <CardTitle>Histórico de Movimientos</CardTitle>
           <CardDescription>
             {hasMoreMovimientos
-              ? `Mostrando los ${sortedMovimientos.length} movimientos mas recientes.`
+              ? `Mostrando los ${sortedMovimientos.length} movimientos más recientes.`
               : "Todos los movimientos registrados del usuario."}
           </CardDescription>
         </CardHeader>
@@ -101,7 +101,7 @@ export function HistoricoCards() {
                   <TableRow>
                     <TableHead>Fecha</TableHead>
                     <TableHead>Tipo</TableHead>
-                    <TableHead>Categoria</TableHead>
+                    <TableHead>Categoría</TableHead>
                     <TableHead>Cuenta</TableHead>
                     <TableHead className="text-right">Monto</TableHead>
                   </TableRow>
@@ -128,7 +128,7 @@ export function HistoricoCards() {
               disabled={loadingMoreMovimientos}
               className="mt-4 w-full rounded-2xl bg-surface-lowest py-3 text-sm font-medium text-primary shadow-(--shadow-airy) transition hover:bg-primary/5 disabled:opacity-50"
             >
-              {loadingMoreMovimientos ? "Cargando..." : "Cargar mas movimientos"}
+              {loadingMoreMovimientos ? "Cargando..." : "Cargar más movimientos"}
             </button>
           ) : null}
         </CardContent>

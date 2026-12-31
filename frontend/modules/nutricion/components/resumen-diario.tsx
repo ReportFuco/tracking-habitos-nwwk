@@ -18,12 +18,12 @@ export function ResumenDiario() {
 
   return (
     <section
-      aria-label="Calorias de hoy"
+      aria-label="Calorías de hoy"
       className="rounded-2xl bg-[color:var(--surface-lowest)] p-4 shadow-[var(--shadow-airy)] sm:p-5"
     >
       <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
         <Flame className="size-3.5" style={{ color: MODULE_COLOR }} />
-        Calorias de hoy
+        Calorías de hoy
       </p>
 
       <div className="mt-2 flex items-baseline gap-2">
@@ -60,7 +60,7 @@ export function ResumenDiario() {
         </>
       ) : (
         <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-          Define una meta de calorias para ver cuanto te queda.
+          Define una meta de calorías para ver cuanto te queda.
         </p>
       )}
 

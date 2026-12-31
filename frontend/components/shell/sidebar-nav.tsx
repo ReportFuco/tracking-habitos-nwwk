@@ -14,7 +14,7 @@ export function SidebarNav({ sections, onNavigate }: SidebarNavProps) {
   const pathname = usePathname() ?? ""
 
   return (
-    <nav aria-label="Navegacion principal" className="flex flex-col gap-7 px-4 py-6">
+    <nav aria-label="Navegación principal" className="flex flex-col gap-7 px-4 py-6">
       {sections.map((section, idx) => (
         <div key={section.title ?? idx} className="flex flex-col gap-2">
           {section.title ? (

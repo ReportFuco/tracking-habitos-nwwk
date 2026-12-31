@@ -165,7 +165,8 @@ export function RegistroSerie({
   const puedeGuardar = peso !== "" && repeticiones !== "" && Number(repeticiones) > 0
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-surface-lowest shadow-(--shadow-airy-lg) sm:rounded-3xl">
+    // clip y no hidden: hidden crea su propio scroll y anula el boton pegado abajo.
+    <section className="overflow-clip rounded-2xl bg-surface-lowest shadow-(--shadow-airy-lg) sm:rounded-3xl">
       <form onSubmit={enviar} className="space-y-4 p-4 sm:space-y-5 sm:p-6">
         <div className="flex items-start gap-3 sm:gap-4">
           <EjercicioAnimacion
@@ -254,7 +255,9 @@ export function RegistroSerie({
           disabled={submitting}
         />
 
-        <div className="rounded-xl bg-surface-low p-2">
+        {/* Pegado sobre la barra inferior: guardar es lo que mas se toca entre series y no
+            deberia pedir scroll en ningun telefono. */}
+        <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-10 rounded-xl bg-surface-low p-2 lg:bottom-4">
           <Button
             type="submit"
             disabled={submitting || !puedeGuardar}
@@ -317,8 +320,8 @@ export function RegistroSerie({
             </DialogTitle>
             <DialogDescription className="text-sm leading-6 text-muted-foreground">
               La serie anterior fue de{" "}
-              {anterior ? formatearPeso(anterior.cantidad_peso) : ""} kg y esta quedaria
-              como calentamiento. Que tipo de serie es?
+              {anterior ? formatearPeso(anterior.cantidad_peso) : ""} kg y esta quedaría
+              como calentamiento. ¿Qué tipo de serie es?
             </DialogDescription>
           </DialogHeader>
 

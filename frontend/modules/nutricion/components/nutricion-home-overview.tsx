@@ -42,7 +42,7 @@ export function NutricionHomeOverview() {
             href="/app/nutricion/peso"
             icon={Scale}
             title="Peso corporal"
-            detail={loading ? "Cargando..." : ultimoPeso ? `Ultimo: ${ultimoPeso} kg` : "Sin registros aun"}
+            detail={loading ? "Cargando..." : ultimoPeso ? `Último: ${ultimoPeso} kg` : "Sin registros aún"}
             module="nutricion"
           />
           <MenuRow

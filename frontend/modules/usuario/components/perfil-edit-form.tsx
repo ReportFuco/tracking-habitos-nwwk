@@ -66,7 +66,7 @@ export function PerfilEditForm({ perfil, submitting, onSubmit }: PerfilEditFormP
     const parsed = usuarioPerfilPatchSchema.safeParse(payload)
     if (!parsed.success) {
       toast.error("Revisa el formulario", {
-        description: parsed.error.issues[0]?.message ?? "Algun campo no es valido.",
+        description: parsed.error.issues[0]?.message ?? "Algún campo no es válido.",
       })
       return
     }
@@ -85,7 +85,7 @@ export function PerfilEditForm({ perfil, submitting, onSubmit }: PerfilEditFormP
     <FormPanel>
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
-          <FieldGroup label="Username" hint="Visible en tu perfil">
+          <FieldGroup label="Usuario" hint="Visible en tu perfil">
             <Input
               id="perfil-username"
               value={form.username}
@@ -134,7 +134,7 @@ export function PerfilEditForm({ perfil, submitting, onSubmit }: PerfilEditFormP
           </FieldGroup>
         </div>
 
-        <FieldGroup label="Telefono" hint="Opcional">
+        <FieldGroup label="Teléfono" hint="Opcional">
           <Input
             id="perfil-telefono"
             value={form.telefono}

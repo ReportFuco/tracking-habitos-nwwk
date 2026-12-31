@@ -172,7 +172,7 @@ export function MovimientoFormCard({
       setForm((prev) => ({ ...prev, en_lugar_compra: true }))
     } catch (error) {
       setUbicacion(null)
-      toast.error("No pudimos obtener tu ubicacion", { description: getGeolocationErrorMessage(error) })
+      toast.error("No pudimos obtener tu ubicación", { description: getGeolocationErrorMessage(error) })
     } finally {
       setCapturandoUbicacion(false)
     }
@@ -186,7 +186,7 @@ export function MovimientoFormCard({
     const result = await crearCategoria({ nombre })
     setCreandoCategoria(false)
     if (!result.ok) {
-      toast.error("No pudimos crear la categoria", { description: result.message })
+      toast.error("No pudimos crear la categoría", { description: result.message })
       return
     }
     actualizar("id_categoria", String(result.categoria.id_categoria))
@@ -204,7 +204,7 @@ export function MovimientoFormCard({
 
     const nuevosErrores: Partial<Record<Campo, string>> = {}
     if (!montoNumero) nuevosErrores.monto = "Ingresa un monto"
-    if (!form.id_categoria) nuevosErrores.id_categoria = "Elige una categoria"
+    if (!form.id_categoria) nuevosErrores.id_categoria = "Elige una categoría"
     if (!cuentaSeleccionada) nuevosErrores.id_cuenta = "Elige una cuenta"
     else if (problemaSaldo?.tipo === "sin_saldo") nuevosErrores.id_cuenta = "Declara su saldo primero"
     else if (problemaSaldo?.tipo === "no_alcanza" && montoNumero) nuevosErrores.id_cuenta = "No te alcanza"
@@ -361,18 +361,18 @@ export function MovimientoFormCard({
           ) : null}
         </div>
 
-        <Grupo titulo="Categoria" error={errores.id_categoria} errorId="categoria-error">
+        <Grupo titulo="Categoría" error={errores.id_categoria} errorId="categoria-error">
           <ChipSelect
-            label="Categoria"
+            label="Categoría"
             maxVisible={5}
-            searchPlaceholder="Buscar categoria..."
+            searchPlaceholder="Buscar categoría..."
             options={categoriaOptions}
             value={form.id_categoria}
             onChange={(value) => actualizar("id_categoria", value)}
             loading={loadingCatalogos && categoriaOptions.length === 0}
             invalid={Boolean(errores.id_categoria)}
             errorId={errores.id_categoria ? "categoria-error" : undefined}
-            emptyMessage="Aun no hay categorias: crea la primera."
+            emptyMessage="Aún no hay categorías: crea la primera."
           />
           {nuevaCategoria === null ? (
             <button
@@ -381,12 +381,12 @@ export function MovimientoFormCard({
               className="inline-flex items-center gap-1 self-start text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               <Plus className="size-3.5" aria-hidden />
-              Nueva categoria
+              Nueva categoría
             </button>
           ) : (
             <div className="flex gap-2">
               <label htmlFor="nueva-categoria" className="sr-only">
-                Nombre de la nueva categoria
+                Nombre de la nueva categoría
               </label>
               <input
                 id="nueva-categoria"
@@ -471,7 +471,7 @@ export function MovimientoFormCard({
                   )
                 }
                 label={ubicacion ? `En el local · ±${Math.round(ubicacion.precision)} m` : "En el local"}
-                title="Guarda la ubicacion del local. Solo para compras presenciales."
+                title="Guarda la ubicación del local. Solo para compras presenciales."
               />
               <Toggle
                 pressed={productos.length > 0}

@@ -184,9 +184,9 @@ export function SeriesSesion({
         >
           <Dumbbell className="size-5" aria-hidden />
         </span>
-        <p className="mt-3 text-sm font-medium text-foreground">Tu sesion empieza con una serie</p>
+        <p className="mt-3 text-sm font-medium text-foreground">Tu sesión empieza con una serie</p>
         <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-muted-foreground">
-          Elige un ejercicio y, cuando guardes, veras aqui el progreso y el acceso rapido
+          Elige un ejercicio y, cuando guardes, verás aquí el progreso y el acceso rápido
           para repetirlo.
         </p>
       </div>
@@ -404,7 +404,7 @@ export function SeriesSesion({
                               // backend, asi que editarla o borrarla apuntaria a un id
                               // inexistente. Se muestra el estado y nada mas.
                               <span
-                                title="Se enviara al recuperar la conexion"
+                                title="Se enviará al recuperar la conexión"
                                 className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-foreground/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
                               >
                                 <CloudOff className="size-3" aria-hidden />

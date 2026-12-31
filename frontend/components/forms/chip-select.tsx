@@ -150,7 +150,7 @@ export function ChipSelect({
             onClick={() => setPickerOpen((prev) => !prev)}
             className="flex min-h-10 shrink-0 items-center gap-1 rounded-md border border-dashed border-border bg-[color:var(--surface-lowest)] px-3 text-sm font-semibold whitespace-nowrap text-foreground transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            Mas
+            Más
             <span className="text-xs font-normal text-muted-foreground">+{hiddenCount}</span>
             <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />
           </button>

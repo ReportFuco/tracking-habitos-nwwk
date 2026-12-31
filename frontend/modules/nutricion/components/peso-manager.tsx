@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { campoDecimal, formatearDecimal } from "@/lib/decimal"
 import { useNutricion } from "@/modules/nutricion/hooks/useNutricion"
 import { pesoCreateSchema } from "@/modules/nutricion/schemas/nutricion.schema"
 
@@ -74,10 +75,10 @@ export function PesoManager({ abrirFormulario = false }: { abrirFormulario?: boo
         <article className="rounded-2xl bg-[color:var(--surface-lowest)] p-4 shadow-[var(--shadow-airy)] sm:p-5">
           <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
             <Scale className="size-3.5" style={{ color: MODULE_COLOR }} />
-            Ultimo peso
+            Último peso
           </p>
           <p className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            {ultimoPeso ? `${ultimoPeso.peso_kg} kg` : "-"}
+            {ultimoPeso ? `${formatearDecimal(ultimoPeso.peso_kg)} kg` : "-"}
           </p>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             {ultimoPeso ? formatDate(ultimoPeso.fecha_registro) : "Sin registros"}
@@ -91,10 +92,10 @@ export function PesoManager({ abrirFormulario = false }: { abrirFormulario?: boo
             ) : (
               <TrendingDown className="size-3.5" style={{ color: MODULE_COLOR }} />
             )}
-            Variacion
+            Variación
           </p>
           <p className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            {sortedPesos.length > 1 ? `${delta > 0 ? "+" : ""}${delta.toFixed(1)} kg` : "-"}
+            {sortedPesos.length > 1 ? `${delta > 0 ? "+" : ""}${formatearDecimal(delta)} kg` : "-"}
           </p>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">Desde el primer registro</p>
         </article>
@@ -133,12 +134,9 @@ export function PesoManager({ abrirFormulario = false }: { abrirFormulario?: boo
               className="h-12 rounded-lg border-0 bg-[color:var(--surface-variant)] px-4 shadow-none focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0"
             />
             <Input
-              type="number"
-              inputMode="decimal"
-              step="0.1"
+              {...campoDecimal(form.peso_kg, (peso_kg) => setForm((prev) => ({ ...prev, peso_kg })))}
+              aria-label="Peso en kg"
               placeholder="Peso en kg"
-              value={form.peso_kg}
-              onChange={(event) => setForm((prev) => ({ ...prev, peso_kg: event.target.value }))}
               className="h-12 rounded-lg border-0 bg-[color:var(--surface-variant)] px-4 shadow-none focus-visible:border-b-2 focus-visible:border-primary focus-visible:ring-0"
             />
             <Button type="submit" disabled={submitting} className="h-12 rounded-lg px-5">
@@ -168,7 +166,7 @@ export function PesoManager({ abrirFormulario = false }: { abrirFormulario?: boo
           </div>
         ) : sortedPesos.length === 0 ? (
           <div className="rounded-2xl bg-[color:var(--surface-lowest)] p-5 text-sm text-muted-foreground shadow-[var(--shadow-airy)]">
-            Aun no tienes registros. Agrega el primero usando el formulario.
+            Aún no tienes registros. Agrega el primero usando el formulario.
           </div>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -191,7 +189,7 @@ export function PesoManager({ abrirFormulario = false }: { abrirFormulario?: boo
                       <Scale className="size-4" />
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-foreground">{peso.peso_kg} kg</p>
+                      <p className="text-sm font-semibold text-foreground">{formatearDecimal(peso.peso_kg)} kg</p>
                       <p className="text-xs text-muted-foreground">
                         {formatDate(peso.fecha_registro)}
                       </p>
@@ -210,7 +208,7 @@ export function PesoManager({ abrirFormulario = false }: { abrirFormulario?: boo
                         )}
                       >
                         {diff > 0 ? "+" : ""}
-                        {diff.toFixed(1)} kg
+                        {formatearDecimal(diff)} kg
                       </span>
                     ) : null}
                     <button
