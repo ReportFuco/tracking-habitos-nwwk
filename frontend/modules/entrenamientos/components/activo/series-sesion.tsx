@@ -114,6 +114,7 @@ export function SeriesSesion({
   onGuardar,
   onEliminar,
   onReasignar,
+  abiertas = false,
 }: {
   series: SerieFuerzaResponse[]
   ejercicios: EjercicioResponse[]
@@ -123,7 +124,10 @@ export function SeriesSesion({
   onGuardar: (idFuerzaDetalle: number, payload: SerieFuerzaPatch) => Promise<boolean>
   onEliminar: (idFuerzaDetalle: number) => void
   onReasignar: (idFuerzaDetalle: number) => void
+  /** Muestra las series de cada ejercicio de entrada, sin tener que desplegarlas. */
+  abiertas?: boolean
 }) {
+  // Los que se alternaron respecto del estado inicial (`abiertas`).
   const [expandidos, setExpandidos] = useState<Set<string>>(new Set())
   const [editandoId, setEditandoId] = useState<number | null>(null)
   const [confirmandoEliminarId, setConfirmandoEliminarId] = useState<number | null>(null)
@@ -212,7 +216,7 @@ export function SeriesSesion({
 
           {grupo.ejercicios.map((item) => {
             const abierto =
-              expandidos.has(item.clave) ||
+              expandidos.has(item.clave) !== abiertas ||
               item.series.some((serie) => serie.id_fuerza_detalle === editandoId)
             const trabajo = item.series.filter((serie) => !serie.es_calentamiento).length
             const calentamiento = item.series.length - trabajo

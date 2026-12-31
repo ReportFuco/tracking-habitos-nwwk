@@ -69,6 +69,159 @@ export type SugerenciaSerie = {
   es_calentamiento: boolean
 }
 
+type RegistroSerieArgs = {
+  idEntreno: number
+  ejercicio: EjercicioResponse
+  /** Series de este ejercicio ya registradas en la sesion, en orden. */
+  series: SerieFuerzaResponse[]
+  sugerencia: SugerenciaSerie
+  onAgregar: (payload: SerieFuerzaCreate) => Promise<boolean>
+  onGuardada?: () => void
+}
+
+/** Estado y reglas del registro de una serie; lo comparten el telefono y el escritorio. */
+export function useRegistroSerie({
+  idEntreno,
+  ejercicio,
+  series,
+  sugerencia,
+  onAgregar,
+  onGuardada,
+}: RegistroSerieArgs) {
+  // Se lee una vez al montar: el componente se monta por ejercicio (`key`).
+  const [borrador] = useState(() => leerBorrador(idEntreno, ejercicio.id_ejercicio))
+  const [peso, setPeso] = useState(borrador?.peso ?? sugerencia.cantidad_peso)
+  const [repeticiones, setRepeticiones] = useState(
+    borrador?.repeticiones ?? sugerencia.repeticiones,
+  )
+  const [esCalentamiento, setEsCalentamiento] = useState(
+    borrador?.esCalentamiento ?? sugerencia.es_calentamiento,
+  )
+  // No se arrastra a la serie siguiente como el peso: las negativas son de la ultima.
+  const [negativas, setNegativas] = useState(borrador?.negativas ?? 0)
+
+  useEffect(() => {
+    guardarBorrador({
+      idEntreno,
+      idEjercicio: ejercicio.id_ejercicio,
+      peso,
+      repeticiones,
+      esCalentamiento,
+      negativas,
+    })
+  }, [idEntreno, ejercicio.id_ejercicio, peso, repeticiones, esCalentamiento, negativas])
+  // Se abre al guardar como calentamiento con mas peso que la serie anterior.
+  const [preguntandoTipo, setPreguntandoTipo] = useState(false)
+  const anterior = series.at(-1)
+
+  const guardar = async (comoCalentamiento: boolean) => {
+    setPreguntandoTipo(false)
+    // El tipo elegido en la pregunta queda en el selector: la serie siguiente suele ser
+    // igual, y si fue de trabajo no hay que volver a cambiarlo a mano.
+    setEsCalentamiento(comoCalentamiento)
+
+    const guardada = await onAgregar({
+      id_ejercicio: ejercicio.id_ejercicio,
+      es_calentamiento: comoCalentamiento,
+      cantidad_peso: Number(peso),
+      repeticiones: Number(repeticiones),
+      repeticiones_negativas: negativas,
+    })
+    if (guardada) {
+      setNegativas(0)
+      onGuardada?.()
+    }
+  }
+
+  const enviar = (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault()
+
+    if (convieneConfirmarCalentamiento(esCalentamiento, Number(peso), anterior)) {
+      setPreguntandoTipo(true)
+      return
+    }
+
+    void guardar(esCalentamiento)
+  }
+
+  return {
+    peso,
+    setPeso,
+    repeticiones,
+    setRepeticiones,
+    esCalentamiento,
+    setEsCalentamiento,
+    negativas,
+    setNegativas,
+    puedeGuardar: peso !== "" && repeticiones !== "" && Number(repeticiones) > 0,
+    enviar,
+    pregunta: {
+      abierta: preguntandoTipo,
+      peso,
+      anterior,
+      onElegir: guardar,
+      onCerrar: () => setPreguntandoTipo(false),
+    },
+  }
+}
+
+/** Sale al guardar como calentamiento una serie mas pesada que la anterior. */
+export function PreguntaTipoSerie({
+  abierta,
+  peso,
+  anterior,
+  mancuernas,
+  submitting,
+  onElegir,
+  onCerrar,
+}: {
+  abierta: boolean
+  peso: string
+  anterior: SerieFuerzaResponse | undefined
+  mancuernas: boolean
+  submitting: boolean
+  onElegir: (comoCalentamiento: boolean) => Promise<void>
+  onCerrar: () => void
+}) {
+  return (
+    <Dialog open={abierta} onOpenChange={(open) => !open && onCerrar()}>
+      <DialogContent className="rounded-2xl border-0 bg-surface-lowest p-5 shadow-(--shadow-airy-lg) sm:max-w-md sm:rounded-3xl sm:p-6">
+        <DialogHeader className="text-left">
+          <DialogTitle className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+            Subiste a {formatearPeso(Number(peso))} kg{mancuernas ? " c/u" : ""}
+          </DialogTitle>
+          <DialogDescription className="text-sm leading-6 text-muted-foreground">
+            La serie anterior fue de{" "}
+            {anterior ? formatearPeso(anterior.cantidad_peso) : ""} kg y esta quedaría
+            como calentamiento. ¿Qué tipo de serie es?
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Button
+            type="button"
+            autoFocus
+            disabled={submitting}
+            onClick={() => void onElegir(false)}
+            className="min-h-12 rounded-lg bg-[color:var(--module-entrenamientos)] text-[color:var(--module-entrenamientos-foreground)] hover:bg-[color:var(--module-entrenamientos)]/90"
+          >
+            De trabajo
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={submitting}
+            onClick={() => void onElegir(true)}
+            className="min-h-12 rounded-lg bg-surface-low text-foreground"
+          >
+            Sigue siendo calentamiento
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 /**
  * Registro de series de un ejercicio.
  *
@@ -100,69 +253,28 @@ export function RegistroSerie({
   onAgregar: (payload: SerieFuerzaCreate) => Promise<boolean>
   onCambiarEjercicio: () => void
 }) {
-  // Se lee una vez al montar: el componente se monta por ejercicio (`key`).
-  const [borrador] = useState(() => leerBorrador(idEntreno, ejercicio.id_ejercicio))
-  const [peso, setPeso] = useState(borrador?.peso ?? sugerencia.cantidad_peso)
-  const [repeticiones, setRepeticiones] = useState(
-    borrador?.repeticiones ?? sugerencia.repeticiones,
-  )
-  const [esCalentamiento, setEsCalentamiento] = useState(
-    borrador?.esCalentamiento ?? sugerencia.es_calentamiento,
-  )
-  // No se arrastra a la serie siguiente como el peso: las negativas son de la ultima.
-  const [negativas, setNegativas] = useState(borrador?.negativas ?? 0)
-
-  useEffect(() => {
-    guardarBorrador({
-      idEntreno,
-      idEjercicio: ejercicio.id_ejercicio,
-      peso,
-      repeticiones,
-      esCalentamiento,
-      negativas,
-    })
-  }, [idEntreno, ejercicio.id_ejercicio, peso, repeticiones, esCalentamiento, negativas])
-  // Se abre al guardar como calentamiento con mas peso que la serie anterior.
-  const [preguntandoTipo, setPreguntandoTipo] = useState(false)
+  const {
+    peso,
+    setPeso,
+    repeticiones,
+    setRepeticiones,
+    esCalentamiento,
+    setEsCalentamiento,
+    negativas,
+    setNegativas,
+    puedeGuardar,
+    enviar,
+    pregunta,
+  } = useRegistroSerie({ idEntreno, ejercicio, series, sugerencia, onAgregar })
   const tituloRef = useRef<HTMLHeadingElement | null>(null)
 
   useEffect(() => {
     tituloRef.current?.focus()
   }, [])
 
-  const anterior = series.at(-1)
-
-  const guardar = async (comoCalentamiento: boolean) => {
-    setPreguntandoTipo(false)
-    // El tipo elegido en la pregunta queda en el selector: la serie siguiente suele ser
-    // igual, y si fue de trabajo no hay que volver a cambiarlo a mano.
-    setEsCalentamiento(comoCalentamiento)
-
-    const guardada = await onAgregar({
-      id_ejercicio: ejercicio.id_ejercicio,
-      es_calentamiento: comoCalentamiento,
-      cantidad_peso: Number(peso),
-      repeticiones: Number(repeticiones),
-      repeticiones_negativas: negativas,
-    })
-    if (guardada) setNegativas(0)
-  }
-
-  const enviar = (evento: FormEvent<HTMLFormElement>) => {
-    evento.preventDefault()
-
-    if (convieneConfirmarCalentamiento(esCalentamiento, Number(peso), anterior)) {
-      setPreguntandoTipo(true)
-      return
-    }
-
-    void guardar(esCalentamiento)
-  }
-
   const grupo = describirGrupoEjercicio(ejercicio)
   const mancuernas = esConMancuernas(ejercicio.equipamiento)
   const rotulo = rotuloPeso(mancuernas, peso)
-  const puedeGuardar = peso !== "" && repeticiones !== "" && Number(repeticiones) > 0
 
   return (
     // clip y no hidden: hidden crea su propio scroll y anula el boton pegado abajo.
@@ -312,41 +424,7 @@ export function RegistroSerie({
         ) : null}
       </form>
 
-      <Dialog open={preguntandoTipo} onOpenChange={setPreguntandoTipo}>
-        <DialogContent className="rounded-2xl border-0 bg-surface-lowest p-5 shadow-(--shadow-airy-lg) sm:max-w-md sm:rounded-3xl sm:p-6">
-          <DialogHeader className="text-left">
-            <DialogTitle className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-              Subiste a {formatearPeso(Number(peso))} kg{mancuernas ? " c/u" : ""}
-            </DialogTitle>
-            <DialogDescription className="text-sm leading-6 text-muted-foreground">
-              La serie anterior fue de{" "}
-              {anterior ? formatearPeso(anterior.cantidad_peso) : ""} kg y esta quedaría
-              como calentamiento. ¿Qué tipo de serie es?
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <Button
-              type="button"
-              autoFocus
-              disabled={submitting}
-              onClick={() => void guardar(false)}
-              className="min-h-12 rounded-lg bg-[color:var(--module-entrenamientos)] text-[color:var(--module-entrenamientos-foreground)] hover:bg-[color:var(--module-entrenamientos)]/90"
-            >
-              De trabajo
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={submitting}
-              onClick={() => void guardar(true)}
-              className="min-h-12 rounded-lg bg-surface-low text-foreground"
-            >
-              Sigue siendo calentamiento
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <PreguntaTipoSerie {...pregunta} mancuernas={mancuernas} submitting={submitting} />
     </section>
   )
 }

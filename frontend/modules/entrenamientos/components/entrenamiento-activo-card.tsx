@@ -3,8 +3,8 @@
 import { randomUUID } from "@/lib/uuid"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { ArrowRight, ListChecks, Plus } from "lucide-react"
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { ArrowLeft, ArrowRight, ListChecks, Plus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -25,6 +25,7 @@ import {
   RegistroSerie,
   type SugerenciaSerie,
 } from "@/modules/entrenamientos/components/activo/registro-serie"
+import { RegistroMovil } from "@/modules/entrenamientos/components/activo/registro-movil"
 import { SeriesSesion } from "@/modules/entrenamientos/components/activo/series-sesion"
 import {
   ejercicioDeSerie,
@@ -122,6 +123,37 @@ function leerPantalla(idEntreno: number): PantallaGuardada | null {
   }
 }
 
+const ESCRITORIO = "(min-width: 64rem)"
+
+/** Se monta solo una de las dos vistas: ambas escriben el mismo borrador. */
+const useEsEscritorio = () =>
+  useSyncExternalStore(
+    (avisar) => {
+      const media = window.matchMedia(ESCRITORIO)
+      media.addEventListener("change", avisar)
+      return () => media.removeEventListener("change", avisar)
+    },
+    () => window.matchMedia(ESCRITORIO).matches,
+    () => false,
+  )
+
+function Encabezado() {
+  return (
+    <header className="flex items-center justify-between gap-4">
+      <h1 className="text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl">
+        Entrenamiento activo
+      </h1>
+      <Link
+        href="/app/entrenamientos"
+        className="inline-flex min-h-11 shrink-0 touch-manipulation items-center gap-2 rounded-sm bg-surface-low px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-variant focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        Volver
+      </Link>
+    </header>
+  )
+}
+
 /** Las series de un ejercicio, en el orden en que se registraron. */
 const seriesDelEjercicio = (
   series: SerieFuerzaResponse[],
@@ -149,6 +181,7 @@ export function EntrenamientoActivoCard() {
   } = useEntrenamientos()
   const usados = useEjerciciosMios()
   const router = useRouter()
+  const esEscritorio = useEsEscritorio()
 
   const [modo, setModo] = useState<Modo>({ tipo: "picker" })
   const [dialogoCierre, setDialogoCierre] = useState(false)
@@ -217,9 +250,11 @@ export function EntrenamientoActivoCard() {
     return Array.from(vistos.values())
   }, [series, ejercicios])
 
+  // Al corregir una serie, el telefono sigue mostrando detras el ejercicio que habia.
+  const modoBase = modo.tipo === "reasignar" ? modo.anterior : modo
   const ejercicioEnRegistro =
-    modo.tipo === "registro"
-      ? (ejercicios.find((item) => item.id_ejercicio === modo.idEjercicio) ?? null)
+    modoBase.tipo === "registro"
+      ? (ejercicios.find((item) => item.id_ejercicio === modoBase.idEjercicio) ?? null)
       : null
 
   const sugerencia = useMemo((): SugerenciaSerie => {
@@ -368,6 +403,8 @@ export function EntrenamientoActivoCard() {
 
   if (!entrenamientoActivo) {
     return (
+      <div className="flex flex-col gap-4 sm:gap-6">
+      <Encabezado />
       <section className="rounded-2xl bg-surface-low p-4 sm:rounded-3xl sm:p-6">
         <div className="rounded-4xl p-5 shadow-(--shadow-airy) sm:rounded-2xl sm:p-6">
           <p className="font-label text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground sm:text-[0.72rem] sm:tracking-[0.24em]">
@@ -391,6 +428,7 @@ export function EntrenamientoActivoCard() {
           </Button>
         </div>
       </section>
+      </div>
     )
   }
 
@@ -398,8 +436,112 @@ export function EntrenamientoActivoCard() {
   const trabajo = series.filter((serie) => !serie.es_calentamiento).length
   const calentamiento = total - trabajo
 
+  const resumen = {
+    series,
+    ejercicios,
+    submitting,
+    onContinuar: (ejercicio: EjercicioResponse) => {
+      setModo({ tipo: "registro", idEjercicio: ejercicio.id_ejercicio })
+      setVistaMovil("registro")
+    },
+    onGuardar: guardarEdicion,
+    onEliminar: eliminar,
+    onReasignar: (idSerie: number) => {
+      setModo((previo) => ({
+        tipo: "reasignar",
+        idSerie,
+        anterior: previo.tipo === "reasignar" ? previo.anterior : previo,
+      }))
+      setVistaMovil("registro")
+    },
+  }
+
+  const cancelarReasignar = () => {
+    if (modo.tipo !== "reasignar") return
+    setModo(modo.anterior)
+    setVistaMovil("resumen")
+  }
+
+  const dialogo = (
+    <Dialog open={dialogoCierre} onOpenChange={setDialogoCierre}>
+      <DialogContent className="rounded-2xl border-0 bg-surface-lowest p-0 shadow-(--shadow-airy-lg) sm:max-w-xl sm:rounded-3xl">
+        <div className="bg-[color-mix(in_oklch,var(--primary)_8%,var(--surface-lowest))] px-5 py-5 sm:px-7 sm:py-6">
+          <DialogHeader className="text-left">
+            <p className="font-label text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground sm:text-[0.72rem] sm:tracking-[0.24em]">
+              Confirmación
+            </p>
+            <DialogTitle className="mt-2 text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl sm:tracking-[-0.03em]">
+              ¿Seguro que quieres cerrar el entrenamiento?
+            </DialogTitle>
+            <DialogDescription className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground sm:mt-3">
+              Si cierras la sesión ahora, este entrenamiento pasará al histórico y dejarás
+              de registrar series en curso.
+            </DialogDescription>
+          </DialogHeader>
+        </div>
+
+        <div className="px-5 pb-5 sm:px-7 sm:pb-6">
+          <div className="rounded-xl bg-surface-low p-4 sm:rounded-2xl sm:p-5">
+            <p className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+              {entrenamientoActivo.nombre_gimnasio ?? "Entrenamiento actual"}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {total} serie{total === 1 ? "" : "s"} registradas en esta sesión.
+            </p>
+          </div>
+
+          <DialogFooter className="mt-4 sm:mt-5">
+            <Button variant="ghost" onClick={() => setDialogoCierre(false)}>
+              Seguir entrenando
+            </Button>
+            <Button
+              onClick={async () => {
+                await cerrar()
+                setDialogoCierre(false)
+              }}
+              disabled={submitting}
+              className="bg-primary text-[color:var(--primary-foreground)] hover:bg-primary/90"
+            >
+              {submitting ? "Cerrando..." : "Sí, cerrar entrenamiento"}
+            </Button>
+          </DialogFooter>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+
+  if (!esEscritorio) {
+    return (
+      <>
+        <RegistroMovil
+          idEntreno={entrenamientoActivo.id_entrenamiento_fuerza}
+          gimnasio={entrenamientoActivo.nombre_gimnasio ?? "Entrenamiento"}
+          ejercicio={ejercicioEnRegistro}
+          seriesEjercicio={
+            ejercicioEnRegistro ? seriesDelEjercicio(series, ejercicioEnRegistro) : []
+          }
+          sugerencia={sugerencia}
+          recientes={recientes}
+          usados={usados}
+          musculos={musculos}
+          cargando={loading}
+          resumen={resumen}
+          resumenAbierto={vistaMovil === "resumen"}
+          onResumen={(abierto) => setVistaMovil(abierto ? "resumen" : "registro")}
+          reasignando={modo.tipo === "reasignar"}
+          onCancelarReasignar={cancelarReasignar}
+          onSeleccionar={seleccionarEjercicio}
+          onAgregar={agregar}
+          onTerminar={() => setDialogoCierre(true)}
+        />
+        {dialogo}
+      </>
+    )
+  }
+
   return (
     <div className="space-y-4 sm:space-y-6">
+      <Encabezado />
       <header className="rounded-2xl bg-surface-lowest p-4 shadow-(--shadow-airy) sm:rounded-3xl sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
@@ -557,14 +699,7 @@ export function EntrenamientoActivoCard() {
                     ? "Elige a qué ejercicio corresponde la serie que estás corrigiendo."
                     : "Elige el grupo muscular y toca el ejercicio que vas a registrar."
                 }
-                onCancelar={
-                  modo.tipo === "reasignar"
-                    ? () => {
-                        setModo(modo.anterior)
-                        setVistaMovil("resumen")
-                      }
-                    : undefined
-                }
+                onCancelar={modo.tipo === "reasignar" ? cancelarReasignar : undefined}
               />
             )}
           </div>
@@ -586,73 +721,11 @@ export function EntrenamientoActivoCard() {
               {total} {total === 1 ? "serie" : "series"}
             </span>
           </div>
-          <SeriesSesion
-            series={series}
-            ejercicios={ejercicios}
-            submitting={submitting}
-            onContinuar={(ejercicio) => {
-              setModo({ tipo: "registro", idEjercicio: ejercicio.id_ejercicio })
-              setVistaMovil("registro")
-            }}
-            onGuardar={guardarEdicion}
-            onEliminar={eliminar}
-            onReasignar={(idSerie) => {
-              setModo((previo) => ({
-                tipo: "reasignar",
-                idSerie,
-                anterior: previo.tipo === "reasignar" ? previo.anterior : previo,
-              }))
-              setVistaMovil("registro")
-            }}
-          />
+          <SeriesSesion {...resumen} />
         </div>
       </div>
 
-      <Dialog open={dialogoCierre} onOpenChange={setDialogoCierre}>
-        <DialogContent className="rounded-2xl border-0 bg-surface-lowest p-0 shadow-(--shadow-airy-lg) sm:max-w-xl sm:rounded-3xl">
-          <div className="bg-[color-mix(in_oklch,var(--primary)_8%,var(--surface-lowest))] px-5 py-5 sm:px-7 sm:py-6">
-            <DialogHeader className="text-left">
-              <p className="font-label text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground sm:text-[0.72rem] sm:tracking-[0.24em]">
-                Confirmación
-              </p>
-              <DialogTitle className="mt-2 text-xl font-semibold tracking-[-0.02em] text-foreground sm:text-2xl sm:tracking-[-0.03em]">
-                ¿Seguro que quieres cerrar el entrenamiento?
-              </DialogTitle>
-              <DialogDescription className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground sm:mt-3">
-                Si cierras la sesión ahora, este entrenamiento pasará al histórico y dejarás
-                de registrar series en curso.
-              </DialogDescription>
-            </DialogHeader>
-          </div>
-
-          <div className="px-5 pb-5 sm:px-7 sm:pb-6">
-            <div className="rounded-xl bg-surface-low p-4 sm:rounded-2xl sm:p-5">
-              <p className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                {entrenamientoActivo.nombre_gimnasio ?? "Entrenamiento actual"}
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {total} serie{total === 1 ? "" : "s"} registradas en esta sesión.
-              </p>
-            </div>
-
-            <DialogFooter className="mt-4 sm:mt-5">
-              <Button variant="ghost" onClick={() => setDialogoCierre(false)}>
-                Seguir entrenando
-              </Button>
-              <Button
-                onClick={async () => {
-                  await cerrar()
-                  setDialogoCierre(false)
-                }}
-                disabled={submitting}
-                className="bg-primary text-[color:var(--primary-foreground)] hover:bg-primary/90"
-              >
-                {submitting ? "Cerrando..." : "Si, cerrar entrenamiento"}
-              </Button>
-            </DialogFooter>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {dialogo}
     </div>
   )
 }

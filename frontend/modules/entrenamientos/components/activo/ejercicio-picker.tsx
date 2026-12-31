@@ -11,6 +11,7 @@ import {
   describirGrupoEjercicio,
   normalizarTexto,
 } from "@/modules/entrenamientos/components/activo/shared"
+import { cn } from "@/lib/utils"
 import type { EjercicioUso } from "@/modules/entrenamientos/schemas/entrenamientos.schema"
 import type {
   EjercicioResponse,
@@ -89,6 +90,7 @@ export function EjercicioPicker({
   onCancelar,
   titulo,
   descripcion,
+  compacto = false,
 }: {
   ejercicios: EjercicioResponse[]
   musculos: Musculo[]
@@ -99,8 +101,10 @@ export function EjercicioPicker({
   usados: EjercicioUso[]
   onSeleccionar: (ejercicio: EjercicioResponse) => void
   onCancelar?: () => void
-  titulo: string
-  descripcion: string
+  titulo?: string
+  descripcion?: string
+  /** Dentro de una hoja: solo buscador y filtros, fijos arriba, y la lista. */
+  compacto?: boolean
 }) {
   const [busqueda, setBusqueda] = useState("")
   const [idMusculo, setIdMusculo] = useState<number | null>(null)
@@ -206,8 +210,14 @@ export function EjercicioPicker({
   const hayFiltro = idMusculo !== null || termino !== ""
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-surface-lowest shadow-(--shadow-airy-lg) sm:rounded-3xl">
-      <div className="space-y-5 p-4 sm:p-6">
+    <section
+      className={cn(
+        !compacto &&
+          "overflow-hidden rounded-2xl bg-surface-lowest shadow-(--shadow-airy-lg) sm:rounded-3xl",
+      )}
+    >
+      <div className={compacto ? "space-y-4" : "space-y-5 p-4 sm:p-6"}>
+        {compacto ? null : (
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -238,8 +248,9 @@ export function EjercicioPicker({
             </Button>
           ) : null}
         </div>
+        )}
 
-        {recientes.length > 0 ? (
+        {!compacto && recientes.length > 0 ? (
           <div className="space-y-2.5 rounded-xl bg-surface-low p-3 sm:p-4">
             <p className="flex items-center gap-2 text-sm font-medium text-foreground">
               <History className="size-4 text-[color:var(--module-entrenamientos)]" aria-hidden />
@@ -265,8 +276,18 @@ export function EjercicioPicker({
           </div>
         ) : null}
 
+        <div
+          className={
+            compacto
+              ? "sticky top-0 z-10 -mx-4 space-y-2.5 bg-surface-lowest px-4 pt-1 pb-2"
+              : "space-y-5"
+          }
+        >
         <div className="space-y-2">
-          <label htmlFor="buscar-ejercicio-activo" className="text-sm font-medium text-foreground">
+          <label
+            htmlFor="buscar-ejercicio-activo"
+            className={compacto ? "sr-only" : "text-sm font-medium text-foreground"}
+          >
             Buscar en el catálogo
           </label>
           <div className="relative">
@@ -325,7 +346,12 @@ export function EjercicioPicker({
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-3" aria-live="polite">
+        </div>
+
+        <div
+          className={cn("flex items-center justify-between gap-3", compacto && "sr-only")}
+          aria-live="polite"
+        >
           <p className="text-sm font-medium text-foreground">
             {hayFiltro ? "Resultados" : "Todos los ejercicios"}
           </p>

@@ -16,11 +16,14 @@ export function Hoja({
   abierta,
   onCerrar,
   titulo,
+  alta = false,
   children,
 }: {
   abierta: boolean
   onCerrar: () => void
   titulo: ReactNode
+  /** Casi toda la pantalla y de alto fijo: para buscar, que el teclado no tape el campo. */
+  alta?: boolean
   children: ReactNode
 }) {
   const inicio = useRef<number | null>(null)
@@ -50,8 +53,9 @@ export function Hoja({
           aria-describedby={undefined}
           style={arrastre ? { transform: `translateY(${arrastre}px)` } : undefined}
           className={cn(
-            "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[82dvh] w-full max-w-xl flex-col rounded-t-4xl bg-[color:var(--surface-lowest)] text-foreground outline-none",
+            "fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-xl flex-col rounded-t-4xl bg-[color:var(--surface-lowest)] text-foreground outline-none",
             "data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom duration-300 motion-reduce:animate-none",
+            alta ? "h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)]" : "max-h-[82dvh]",
             arrastre === 0 && "transition-transform motion-reduce:transition-none",
           )}
         >
@@ -73,7 +77,7 @@ export function Hoja({
               </DialogPrimitive.Close>
             </div>
           </header>
-          <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
             {children}
           </div>
         </DialogPrimitive.Content>

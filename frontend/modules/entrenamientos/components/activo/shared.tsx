@@ -185,6 +185,13 @@ export function Chip({
   )
 }
 
+/** Suma `delta` a lo escrito sin bajar de `minimo`; vacio cuenta como cero. */
+export const ajustarValor = (valor: string, delta: number, minimo = 0) => {
+  const actual = Number(valor)
+  const base = Number.isFinite(actual) ? actual : 0
+  return String(Math.max(minimo, Math.round((base + delta) * 100) / 100))
+}
+
 /**
  * Campo numerico con incremento a los lados.
  *
@@ -213,12 +220,7 @@ export function CampoNumerico({
 }) {
   const inputId = useId()
 
-  const ajustar = (delta: number) => {
-    const actual = Number(valor)
-    const base = Number.isFinite(actual) && valor !== "" ? actual : 0
-    const siguiente = Math.max(minimo, Math.round((base + delta) * 100) / 100)
-    onChange(String(siguiente))
-  }
+  const ajustar = (delta: number) => onChange(ajustarValor(valor, delta, minimo))
 
   const claseBoton =
     "flex size-12 shrink-0 touch-manipulation items-center justify-center rounded-lg bg-surface-lowest text-foreground shadow-(--shadow-airy) transition hover:bg-surface-variant focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-40"
