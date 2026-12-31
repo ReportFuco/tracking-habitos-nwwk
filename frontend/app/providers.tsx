@@ -10,14 +10,8 @@ import {
   createQueryPersister,
   requestPersistentStorage,
 } from "@/lib/query-persistence"
-import {
-  ENTRENO_ACTIVO_SCOPE_ID,
-  registerEntrenamientosMutationDefaults,
-} from "@/modules/entrenamientos/offline/entrenamientos-offline"
-import {
-  MOVIMIENTOS_OFFLINE_SCOPE_ID,
-  registerFinanzasMutationDefaults,
-} from "@/modules/finanzas/offline/movimientos-offline"
+import { registerEntrenamientosMutationDefaults } from "@/modules/entrenamientos/offline/entrenamientos-offline"
+import { registerFinanzasMutationDefaults } from "@/modules/finanzas/offline/movimientos-offline"
 
 const ONE_DAY = 1000 * 60 * 60 * 24
 const ONE_WEEK = ONE_DAY * 7
@@ -27,11 +21,9 @@ const ONE_WEEK = ONE_DAY * 7
 const shouldPersistQuery = (query: { meta?: Record<string, unknown> }) =>
   query.meta?.persist === true
 
-// Solo sobreviven las colas diseñadas expresamente para reanudarse: el entreno activo y
-// las altas idempotentes de movimientos. Ediciones y borrados siguen siendo online.
-const shouldPersistMutation = (mutation: { options?: { scope?: { id?: string } } }) =>
-  mutation.options?.scope?.id === ENTRENO_ACTIVO_SCOPE_ID ||
-  mutation.options?.scope?.id === MOVIMIENTOS_OFFLINE_SCOPE_ID
+// La cola offline no se persiste aca: vive en lib/bandeja-salida.ts, que escribe al instante.
+// Guardarla en los dos lados la reenviaria dos veces al abrir la app.
+const shouldPersistMutation = () => false
 
 const subscribeToClientSnapshot = () => () => {}
 const getClientSnapshot = () => true
@@ -97,10 +89,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
           shouldDehydrateQuery: shouldPersistQuery,
           shouldDehydrateMutation: shouldPersistMutation,
         },
-      }}
-      onSuccess={() => {
-        // Se corre despues de restaurar el cache: reenvia lo que quedo encolado sin red.
-        void queryClient.resumePausedMutations()
       }}
     >
       {children}

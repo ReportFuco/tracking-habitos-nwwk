@@ -533,14 +533,14 @@ const useFinanzasState = () => {
     declararSaldo: (idCuenta: number, saldo: number) =>
       runOnlineOnlyAction(() => cuentaSaldoMutation.mutateAsync({ idCuenta, saldo })),
     eliminarCuenta: (idCuenta: number) => runOnlineOnlyAction(() => cuentaDeleteMutation.mutateAsync(idCuenta)),
-    crearMovimiento: async (payload: MovimientoCreate): ActionResult => {
+    crearMovimiento: async (datos: MovimientoCreate): ActionResult => {
+      // La cola puede salir horas despues: sin fecha explicita el backend registraria la hora
+      // en que sincronizo y no la del gasto. Va siempre, porque con wifi sin internet real el
+      // telefono se cree conectado.
+      const payload = { ...datos, created_at: datos.created_at ?? getLocalDateTime() }
+
       if (!onlineManager.isOnline()) {
-        // La cola puede salir horas despues: sin fecha explicita el backend registraria
-        // la hora en que sincronizo y no la del gasto.
-        movimientoCreateMutation.mutate({
-          ...payload,
-          created_at: payload.created_at ?? getLocalDateTime(),
-        })
+        movimientoCreateMutation.mutate(payload)
         return { ok: true, queued: true }
       }
 

@@ -320,6 +320,15 @@ async def finalizar_sesion_fuerza(
         if ya_cerrado is not None:
             return ya_cerrado
 
+    # Con la clave del entreno se cierra ese y no "el que este activo": un cierre que salio
+    # tarde de la cola no puede cerrar una sesion posterior.
+    clave_entreno = data.entreno_client_request_id if data else None
+    cual = (
+        EntrenamientoFuerza.client_request_id == clave_entreno
+        if clave_entreno is not None
+        else EntrenamientoFuerza.estado == EstadoEntreno.ACTIVO
+    )
+
     entreno_activo = (
         await db.execute(
             select(EntrenamientoFuerza)
@@ -327,7 +336,7 @@ async def finalizar_sesion_fuerza(
                 EntrenamientoFuerza.entrenamiento.has(
                     Entrenamiento.id_usuario == id_usuario
                 ),
-                EntrenamientoFuerza.estado == EstadoEntreno.ACTIVO
+                cual,
             ).options(
                 selectinload(EntrenamientoFuerza.gimnasio)
             )
@@ -340,6 +349,10 @@ async def finalizar_sesion_fuerza(
             status_code=404,
             detail="No tienes sesiones activas."
         )
+
+    # Ya cerrado desde otro lado: se conserva la hora de cierre que tenia.
+    if entreno_activo.estado == EstadoEntreno.CERRADO:
+        return entreno_activo
 
     entreno_activo.estado = EstadoEntreno.CERRADO
     # El cierre nunca antes del inicio: el inicio pudo ponerlo el servidor y el cierre el

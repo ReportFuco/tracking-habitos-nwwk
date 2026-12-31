@@ -102,14 +102,19 @@ async def agregar_serie_fuerza(
                 )
             return serie_existente
 
+    # Con la clave del entreno la serie va a ese, este activo o ya cerrado: se hizo en esa
+    # sesion aunque la cola offline la entregue despues del cierre.
+    cual = (
+        EntrenamientoFuerza.client_request_id == data.entreno_client_request_id
+        if data.entreno_client_request_id is not None
+        else EntrenamientoFuerza.estado == EstadoEntreno.ACTIVO
+    )
+
     entreno_activo = (
         await db.execute(
             select(EntrenamientoFuerza)
             .join(Entrenamiento)
-            .where(
-                Entrenamiento.id_usuario == id_usuario,
-                EntrenamientoFuerza.estado == EstadoEntreno.ACTIVO
-            )
+            .where(Entrenamiento.id_usuario == id_usuario, cual)
         )
     ).scalar_one_or_none()
 

@@ -91,6 +91,8 @@ export interface EntrenoFuerzaCreate {
 
 export interface EntrenoFuerzaCierre {
   client_request_id: string
+  /** Con que client_request_id se abrio el entreno que se cierra. */
+  entreno_client_request_id?: string
   // Hora real de cierre cuando se encola sin conexion; si no, la pone el backend.
   fin_at?: string
 }
@@ -113,6 +115,8 @@ export interface SerieFuerzaCreate {
   // Permite que un reintento (respuesta perdida offline) devuelva la serie ya creada en
   // vez de duplicarla.
   client_request_id?: string
+  /** Con que client_request_id se abrio el entreno al que pertenece la serie. */
+  entreno_client_request_id?: string
 }
 
 export interface SerieFuerzaPatch {

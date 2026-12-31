@@ -105,6 +105,8 @@ const entrenoFuerzaBaseSchema = z.object({
   estado: z.string(),
   inicio_at: z.string(),
   fin_at: z.string().nullable(),
+  // Identifica el entreno desde antes de que exista en el servidor.
+  client_request_id: z.string().nullish(),
   nombre_gimnasio: z.string().nullish(),
   nombre_cadena: z.string().nullish(),
   comuna: z.string().nullish(),
@@ -115,6 +117,7 @@ const entrenoFuerzaBaseSchema = z.object({
 
 export const serieFuerzaResponseSchema = z.object({
   id_fuerza_detalle: z.number().int(),
+  client_request_id: z.string().nullish(),
   es_calentamiento: z.boolean(),
   cantidad_peso: z.number(),
   repeticiones: z.number().int(),

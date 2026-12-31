@@ -254,3 +254,104 @@ async def test_agregar_series_claves_distintas_crea_dos_filas_en_orden():
             assert primera.id_fuerza_detalle < segunda.id_fuerza_detalle
         finally:
             await trans.rollback()
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_serie_y_cierre_van_al_entreno_de_su_clave_y_no_al_activo():
+    async with AsyncSessionLocal() as db:
+        trans = await db.begin()
+        try:
+            seed = uuid4().hex[:8]
+            _, user = await _crear_usuario(db, seed)
+            gimnasio = await _crear_gimnasio(db, seed)
+            ejercicio = await _obtener_ejercicio(db)
+            clave_a, clave_b = uuid4(), uuid4()
+
+            async def abrir(clave):
+                return await activar_entrenamiento(
+                    data=EntrenoFuerzaCreate(
+                        id_gimnasio=gimnasio.id_gimnasio, client_request_id=clave
+                    ),
+                    user=user,
+                    db=db,
+                )
+
+            a = await abrir(clave_a)
+            cerrado = await finalizar_sesion_fuerza(
+                data=EntrenoFuerzaCierre(
+                    client_request_id=uuid4(), entreno_client_request_id=clave_a
+                ),
+                user=user,
+                db=db,
+            )
+            b = await abrir(clave_b)
+
+            # Serie atrasada del entreno A, con B ya abierto.
+            clave_serie = uuid4()
+            await agregar_serie_fuerza(
+                data=SerieFuerzaCreate(
+                    id_ejercicio=ejercicio.id_ejercicio,
+                    es_calentamiento=False,
+                    cantidad_peso=61.25,
+                    repeticiones=8,
+                    client_request_id=clave_serie,
+                    entreno_client_request_id=clave_a,
+                ),
+                user=user,
+                db=db,
+            )
+            serie = await db.scalar(
+                select(SerieFuerza).where(SerieFuerza.client_request_id == clave_serie)
+            )
+            assert serie.id_entrenamiento_fuerza == a.id_entrenamiento_fuerza
+
+            # Un segundo cierre de A no toca su hora ni cierra B.
+            otra_vez = await finalizar_sesion_fuerza(
+                data=EntrenoFuerzaCierre(
+                    client_request_id=uuid4(), entreno_client_request_id=clave_a
+                ),
+                user=user,
+                db=db,
+            )
+            assert otra_vez.fin_at == cerrado.fin_at
+            await db.refresh(b)
+            assert b.estado.value == "activo"
+        finally:
+            await trans.rollback()
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_serie_con_clave_de_entreno_ajeno_o_inexistente_da_404():
+    async with AsyncSessionLocal() as db:
+        trans = await db.begin()
+        try:
+            seed = uuid4().hex[:8]
+            _, duenio = await _crear_usuario(db, seed)
+            _, otro = await _crear_usuario(db, uuid4().hex[:8])
+            gimnasio = await _crear_gimnasio(db, seed)
+            ejercicio = await _obtener_ejercicio(db)
+            clave = uuid4()
+            await activar_entrenamiento(
+                data=EntrenoFuerzaCreate(
+                    id_gimnasio=gimnasio.id_gimnasio, client_request_id=clave
+                ),
+                user=duenio,
+                db=db,
+            )
+
+            for user, clave_entreno in ((otro, clave), (duenio, uuid4())):
+                with pytest.raises(HTTPException) as exc:
+                    await agregar_serie_fuerza(
+                        data=SerieFuerzaCreate(
+                            id_ejercicio=ejercicio.id_ejercicio,
+                            es_calentamiento=False,
+                            cantidad_peso=20,
+                            repeticiones=8,
+                            entreno_client_request_id=clave_entreno,
+                        ),
+                        user=user,
+                        db=db,
+                    )
+                assert exc.value.status_code == 404
+        finally:
+            await trans.rollback()

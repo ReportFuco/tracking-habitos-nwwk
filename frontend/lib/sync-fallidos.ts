@@ -2,6 +2,7 @@
 
 import { isAxiosError } from "axios"
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
+import { usuarioActual } from "@/lib/bandeja-salida"
 import { getFriendlyErrorMessage } from "@/lib/error-messages"
 
 /**
@@ -13,8 +14,9 @@ import { getFriendlyErrorMessage } from "@/lib/error-messages"
  *
  * 1. Un error de red o del servidor se reintenta con espera creciente. Es seguro: cada
  *    alta lleva su `client_request_id` y el backend devuelve la misma fila si ya la tenia.
- * 2. Si aun asi falla (o el backend la rechaza), el alta queda en esta bandeja, que se
- *    persiste con el resto del cache, para que el usuario la reintente o la descarte.
+ * 2. Si aun asi falla (o el backend la rechaza), el alta queda en esta bandeja para que el
+ *    usuario la reintente o la descarte. Se guarda por usuario en localStorage: el cache se
+ *    borra al vencer la sesion y esto no se puede perder con el.
  */
 
 const MAX_REINTENTOS = 4
@@ -36,6 +38,24 @@ export const reintentoCola = {
     fallos < MAX_REINTENTOS && esErrorTransitorio(error),
   // 1 s, 2 s, 4 s, 8 s: cubre un corte breve sin dejar el formulario esperando un minuto.
   retryDelay: (intento: number) => Math.min(1000 * 2 ** intento, ESPERA_MAXIMA_MS),
+}
+
+/**
+ * Politica del entreno activo: sin red no se rinde nunca. El registro ya esta a salvo en la
+ * bandeja de salida y las series dependen del alta del entreno, asi que saltarsela para
+ * seguir con la siguiente las dejaria huerfanas. Solo un 500 repetido (un error propio de
+ * ese registro, no de la conexion) corta, para no trancar la cola entera.
+ */
+export const reintentoEntreno = {
+  retry: (fallos: number, error: unknown) => {
+    if (!esErrorTransitorio(error)) {
+      return false
+    }
+
+    const status = isAxiosError(error) ? error.response?.status : undefined
+    return status === 500 ? fallos < MAX_REINTENTOS : true
+  },
+  retryDelay: reintentoCola.retryDelay,
 }
 
 export type TipoFallido = "serie" | "movimiento"
@@ -67,6 +87,36 @@ export const registerFallidosDefaults = (queryClient: QueryClient) => {
 
 const leer = (queryClient: QueryClient) => queryClient.getQueryData<Fallido[]>(FALLIDOS_KEY) ?? []
 
+const claveLocal = (queryClient: QueryClient) =>
+  `ritmo:no-sincronizados:v1:${usuarioActual(queryClient) ?? "sin-usuario"}`
+
+const escribir = (queryClient: QueryClient, cambiar: (actual: Fallido[]) => Fallido[]) => {
+  const lista = cambiar(leer(queryClient))
+  queryClient.setQueryData<Fallido[]>(FALLIDOS_KEY, lista)
+
+  try {
+    window.localStorage.setItem(claveLocal(queryClient), JSON.stringify(lista))
+  } catch (error) {
+    console.error("[sync-fallidos] no se pudo escribir en el dispositivo", error)
+  }
+}
+
+/** Repone la bandeja del usuario al abrir la app o al volver a entrar. */
+export const cargarFallidos = (queryClient: QueryClient) => {
+  try {
+    const texto = window.localStorage.getItem(claveLocal(queryClient))
+
+    if (texto) {
+      queryClient.setQueryData<Fallido[]>(FALLIDOS_KEY, JSON.parse(texto) as Fallido[])
+    } else if (leer(queryClient).length > 0) {
+      // Lo que dejo una version anterior, que solo lo guardaba en el cache.
+      escribir(queryClient, (actual) => actual)
+    }
+  } catch (error) {
+    console.error("[sync-fallidos] no se pudo leer del dispositivo", error)
+  }
+}
+
 export const guardarFallido = <TPayload>(
   queryClient: QueryClient,
   fallido: Omit<Fallido<TPayload>, "error" | "fecha"> & { error: unknown },
@@ -77,7 +127,7 @@ export const guardarFallido = <TPayload>(
     fecha: new Date().toISOString(),
   }
 
-  queryClient.setQueryData<Fallido[]>(FALLIDOS_KEY, (actual = []) => [
+  escribir(queryClient, (actual) => [
     ...actual.filter((item) => item.id !== registro.id),
     registro,
   ])
@@ -88,9 +138,7 @@ export const quitarFallido = (queryClient: QueryClient, id: string | null | unde
     return
   }
 
-  queryClient.setQueryData<Fallido[]>(FALLIDOS_KEY, (actual = []) =>
-    actual.filter((item) => item.id !== id),
-  )
+  escribir(queryClient, (actual) => actual.filter((item) => item.id !== id))
 }
 
 export const useFallidos = <TPayload>(tipo: TipoFallido) => {

@@ -9,6 +9,15 @@ const MEDIA_CACHE = "tcl-media-v1"
 const OFFLINE_URL = "/offline"
 const APP_ICON = "/icons/app-icon-192.png"
 const SHELL_PRECACHE = [OFFLINE_URL, "/app/dashboard"]
+// Pantallas donde se registra algo: tienen que abrir sin red aunque nunca se hayan visitado
+// en este build. Antes, empezar un entreno offline justo despues de un deploy terminaba en
+// una recarga hacia una pantalla que no estaba guardada.
+const RUTAS_DE_REGISTRO = [
+  "/app/entrenamientos",
+  "/app/entrenamientos/registrar",
+  "/app/entrenamientos/activo",
+  "/app/finanzas/registrar-movimiento",
+]
 // Con senal mala la red puede tardar decenas de segundos en fallar: pasado este tiempo se
 // muestra la copia guardada y la respuesta de la red, si llega, queda para la proxima.
 const NAVEGACION_TIMEOUT_MS = 3000
@@ -19,13 +28,52 @@ const isAppDocument = (pathname) =>
 const isRscRequest = (request, url) =>
   request.headers.get("RSC") === "1" || url.searchParams.has("_rsc")
 
-const rscCacheKey = (url) =>
-  `${url.origin}/__tcl_cache__/rsc${url.pathname}`
+// Next pide por la misma URL la pagina completa y sus prefetch parciales; se distinguen solo
+// por estos headers. Con una clave comun, un prefetch pisaba la pagina y offline el router
+// recibia un fragmento que no le servia y recargaba.
+const rscCacheKey = (url, headers) => {
+  const variante =
+    headers?.get("Next-Router-Segment-Prefetch") || headers?.get("Next-Router-Prefetch") || ""
+
+  return `${url.origin}/__tcl_cache__/rsc${url.pathname}?variante=${encodeURIComponent(variante)}`
+}
+
+const guardarSiFalta = async (cache, ruta) => {
+  if (!(await cache.match(ruta))) {
+    await cache.add(ruta)
+  }
+}
+
+/** Guarda una pantalla completa: documento, datos de navegacion y los chunks que carga. */
+const precachearPantalla = async (cache, ruta) => {
+  const [documento, rsc] = await Promise.all([
+    fetch(ruta),
+    // Sin el _rsc Next responde una redireccion hacia la misma ruta con el puesto.
+    fetch(`${ruta}?_rsc`, { headers: { RSC: "1" } }),
+  ])
+
+  if (rsc.ok && rsc.headers.get("content-type")?.includes("text/x-component")) {
+    await cache.put(rscCacheKey(new URL(ruta, self.location.origin)), rsc)
+  }
+
+  if (documento.ok && !documento.redirected) {
+    const html = await documento.clone().text()
+    await cache.put(ruta, documento)
+    const recursos = new Set(html.match(/\/_next\/static\/[^"'\\\s?]+\.(?:js|css|woff2)/g))
+    await Promise.allSettled([...recursos].map((recurso) => guardarSiFalta(cache, recurso)))
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     Promise.all([
-      caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_PRECACHE)),
+      caches.open(SHELL_CACHE).then(async (cache) => {
+        await cache.addAll(SHELL_PRECACHE)
+        // Si una falla no se frena la instalacion: se guardara al visitarla.
+        await Promise.allSettled(
+          RUTAS_DE_REGISTRO.map((ruta) => precachearPantalla(cache, ruta)),
+        )
+      }),
       caches.open(MEDIA_CACHE).then((cache) => cache.add(APP_ICON)),
     ]).then(() => self.skipWaiting()),
   )
@@ -106,7 +154,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(SHELL_CACHE)
-        const cacheKey = rscCacheKey(url)
+        const cacheKey = rscCacheKey(url, request.headers)
 
         try {
           const response = await fetch(request)

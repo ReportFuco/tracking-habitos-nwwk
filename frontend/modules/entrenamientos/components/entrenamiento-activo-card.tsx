@@ -4,7 +4,7 @@ import { randomUUID } from "@/lib/uuid"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { ArrowRight, ListChecks, Plus, TriangleAlert } from "lucide-react"
+import { ArrowRight, ListChecks, Plus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -354,9 +354,9 @@ export function EntrenamientoActivoCard() {
     const resultado = await cerrarEntrenoFuerzaActivo()
 
     if (resultado.ok) {
-      toast.success(resultado.queued ? "Sesion guardada sin conexion" : "Sesion cerrada", {
+      toast.success(resultado.queued ? "Entrenamiento guardado en el teléfono" : "Sesion cerrada", {
         description: resultado.queued
-          ? "Ya no aparece como activa; se terminara de cerrar al recuperar la conexion."
+          ? "Se sube solo cuando haya buena señal."
           : "Tu entrenamiento ya paso al historico.",
       })
       router.push("/app/entrenamientos")
@@ -400,19 +400,6 @@ export function EntrenamientoActivoCard() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {entrenamientoActivo.sync_error ? (
-        <div className="flex items-start gap-3 rounded-xl bg-destructive/10 p-4 text-sm leading-6 text-destructive sm:rounded-2xl sm:p-5">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <div>
-            <p className="font-medium">No pudimos sincronizar este entrenamiento</p>
-            <p className="mt-1 text-destructive/80">
-              {entrenamientoActivo.sync_error} Tus series quedaron guardadas en este
-              dispositivo; revisa si abriste otra sesion desde otro lugar antes de seguir.
-            </p>
-          </div>
-        </div>
-      ) : null}
-
       <header className="rounded-2xl bg-surface-lowest p-4 shadow-(--shadow-airy) sm:rounded-3xl sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">

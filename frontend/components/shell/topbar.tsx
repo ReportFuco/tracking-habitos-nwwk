@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { clearStoredSession } from "@/lib/auth-session"
 import { olvidarRuta } from "@/lib/ultima-ruta"
 import { cn } from "@/lib/utils"
+import { pendientesDe } from "@/lib/bandeja-salida"
 import { clearPersistedQueryCache } from "@/lib/query-persistence"
 import { AuthAPI } from "@/modules/auth/api/auth.api"
 import { disableCurrentDeviceNotifications } from "@/modules/notifications/api/notifications.api"
@@ -43,11 +44,17 @@ export function Topbar({
     } catch {
       // sesion local se limpia igualmente
     }
+    // Lo que no alcanzo a subir queda guardado a nombre de este usuario.
+    const sinSubir = pendientesDe(queryClient).length
     clearStoredSession()
     olvidarRuta()
     queryClient.clear()
     await clearPersistedQueryCache()
-    toast.success("Sesion cerrada")
+    toast.success("Sesion cerrada", {
+      description: sinSubir
+        ? "Quedaron registros sin subir en este dispositivo. Se envían cuando vuelvas a entrar."
+        : undefined,
+    })
     router.replace("/login")
   }
 

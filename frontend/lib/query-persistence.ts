@@ -44,6 +44,9 @@ export const createQueryPersister = () =>
  * los datos de un usuario no queden disponibles para el siguiente que entre en el mismo
  * dispositivo, por eso limpia tambien el storage legado.
  *
+ * Lo que el usuario registro y aun no llego al servidor no vive aca sino en
+ * lib/bandeja-salida.ts, separado por usuario: vencer la sesion no puede borrarlo.
+ *
  * No lanza: el logout tiene que completarse aunque el storage falle. Si algo sale mal se
  * reporta por consola, porque un cache que no se limpia es una fuga de datos silenciosa.
  */

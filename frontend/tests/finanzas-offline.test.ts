@@ -100,6 +100,7 @@ beforeEach(() => {
 afterEach(async () => {
   onlineManager.setOnline(true)
   await clearPersistedQueryCache()
+  window.localStorage.clear()
 })
 
 describe("cola offline de movimientos financieros", () => {

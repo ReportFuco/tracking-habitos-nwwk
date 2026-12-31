@@ -11,6 +11,7 @@ class EntrenoFuerzaResponse(BaseModel):
     estado: str
     inicio_at: datetime
     fin_at: datetime | None
+    client_request_id: UUID | None = None
 
     nombre_gimnasio: str | None = None
     nombre_cadena: str | None = None
@@ -65,6 +66,15 @@ class EntrenoFuerzaCierre(BaseModel):
     client_request_id: UUID | None = Field(
         None, description="Identificador generado por el cliente para reintentos seguros."
     )
+    # Sin esto la solicitud se aplica "al entreno activo", y una cola offline que sale tarde
+    # puede encontrarse con otro entreno abierto (o con ninguno).
+    entreno_client_request_id: UUID | None = Field(
+        None,
+        description=(
+            "client_request_id con el que se abrió el entreno al que pertenece. Si no se "
+            "envía se usa el entreno activo."
+        ),
+    )
     fin_at: datetime | None = Field(
         None,
         description=(
@@ -79,6 +89,7 @@ class EntrenoFuerzaSerieResponse(BaseModel):
     estado: str
     inicio_at: datetime
     fin_at: datetime | None
+    client_request_id: UUID | None = None
 
     nombre_gimnasio: str | None = None
     nombre_cadena: str | None = None

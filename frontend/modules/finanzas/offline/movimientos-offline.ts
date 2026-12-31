@@ -1,6 +1,12 @@
 "use client"
 
 import type { InfiniteData, QueryClient } from "@tanstack/react-query"
+import {
+  comprobarVigente,
+  encolar,
+  quedaEnCola,
+  sacarDeCola,
+} from "@/lib/bandeja-salida"
 import { formatCLP } from "@/lib/format"
 import { queryKeys } from "@/lib/query-keys"
 import { guardarFallido, quitarFallido, reintentoCola } from "@/lib/sync-fallidos"
@@ -114,30 +120,59 @@ export const isMovimientoPendiente = (
 export const registerFinanzasMutationDefaults = (queryClient: QueryClient) => {
   const movimientosKey = queryKeys.finanzas.movimientos
 
+  // Idempotente: al reabrir la app el movimiento puede venir ya en la lista restaurada.
+  const mostrarPendiente = (payload: MovimientoCreate) => {
+    const optimistic = buildOptimisticMovimiento(queryClient, payload)
+
+    queryClient.setQueryData<MovimientosCache>(movimientosKey, (current) => {
+      const yaEsta = current?.pages.some((page) =>
+        page.items.some(
+          (item) =>
+            payload.client_request_id != null &&
+            item.client_request_id === payload.client_request_id,
+        ),
+      )
+
+      if (!current?.pages.length || yaEsta) {
+        return current
+      }
+
+      return {
+        ...current,
+        pages: current.pages.map((page, index) => ({
+          ...page,
+          items: index === 0 ? [optimistic, ...page.items] : page.items,
+          total_gasto_mensual: updateMonthlyTotal(page, optimistic, 1),
+        })),
+      }
+    })
+  }
+
   queryClient.setMutationDefaults(finanzasMutationKeys.movimientoCreate, {
-    mutationFn: (payload: MovimientoCreate) => FinanzasAPI.createMovimiento(payload),
+    mutationFn: async (payload: MovimientoCreate) => {
+      comprobarVigente(queryClient, payload.client_request_id)
+      return FinanzasAPI.createMovimiento(payload)
+    },
+    meta: { alRestaurar: mostrarPendiente },
     scope: { id: MOVIMIENTOS_OFFLINE_SCOPE_ID },
     ...reintentoCola,
     onMutate: async (payload: MovimientoCreate) => {
+      // Lo primero, y sincrono: a partir de aca cerrar o recargar la app no lo pierde.
+      if (payload.client_request_id) {
+        encolar(queryClient, {
+          id: payload.client_request_id,
+          mutationKey: finanzasMutationKeys.movimientoCreate,
+          variables: payload,
+        })
+      }
+
       await queryClient.cancelQueries({ queryKey: movimientosKey })
-      const optimistic = buildOptimisticMovimiento(queryClient, payload)
-
-      queryClient.setQueryData<MovimientosCache>(movimientosKey, (current) => {
-        if (!current?.pages.length) {
-          return current
-        }
-
-        return {
-          ...current,
-          pages: current.pages.map((page, index) => ({
-            ...page,
-            items: index === 0 ? [optimistic, ...page.items] : page.items,
-            total_gasto_mensual: updateMonthlyTotal(page, optimistic, 1),
-          })),
-        }
-      })
+      mostrarPendiente(payload)
     },
     onSuccess: (created, payload) => {
+      if (payload.client_request_id) {
+        sacarDeCola(payload.client_request_id)
+      }
       quitarFallido(queryClient, payload.client_request_id)
       queryClient.setQueryData<MovimientosCache>(movimientosKey, (current) => {
         if (!current) {
@@ -156,6 +191,15 @@ export const registerFinanzasMutationDefaults = (queryClient: QueryClient) => {
       })
     },
     onError: (error, payload) => {
+      // Sesion vencida: sigue guardado y se envia al volver a entrar.
+      if (quedaEnCola(error)) {
+        return
+      }
+
+      if (payload.client_request_id) {
+        sacarDeCola(payload.client_request_id)
+      }
+
       // El movimiento sale de la lista pero no se pierde: queda en la bandeja de no
       // sincronizados, desde donde se reintenta con el mismo client_request_id.
       if (payload.client_request_id) {

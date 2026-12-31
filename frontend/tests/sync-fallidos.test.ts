@@ -93,6 +93,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   await clearPersistedQueryCache()
+  window.localStorage.clear()
 })
 
 describe("reintentos de la cola", () => {

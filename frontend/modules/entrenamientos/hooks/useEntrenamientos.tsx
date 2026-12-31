@@ -1,16 +1,19 @@
 "use client"
 
 import { randomUUID } from "@/lib/uuid"
-import { createContext, ReactNode, useCallback, useContext, useState } from "react"
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react"
 import { AxiosError } from "axios"
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { getFriendlyErrorMessage } from "@/lib/error-messages"
-import { isAppOffline, runOnlineOnlyAction } from "@/lib/online-only"
+import { runOnlineOnlyAction } from "@/lib/online-only"
+import { pendientesDe } from "@/lib/bandeja-salida"
 import { quitarFallido } from "@/lib/sync-fallidos"
 import { queryKeys } from "@/lib/query-keys"
 import { EntrenamientosAPI } from "@/modules/entrenamientos/api/entrenamientos.api"
 import { entrenosFuerzaQueryOptions } from "@/modules/entrenamientos/queries"
 import {
+  aplicarCola,
+  descartarEntreno,
   entrenamientosMutationKeys,
   runEntrenoActivoAction,
 } from "@/modules/entrenamientos/offline/entrenamientos-offline"
@@ -38,26 +41,20 @@ type EntrenamientosContextValue = ReturnType<typeof useEntrenamientosState>
 
 const EntrenamientosContext = createContext<EntrenamientosContextValue | null>(null)
 
-// Si una apertura offline quedo con sync_error (el backend ya tenia otro entreno activo,
-// tipicamente desde otro dispositivo), un refetch automatico no debe pisarla: el usuario
-// todavia no decidio que hacer con las series que pueda tener encoladas localmente.
+// Lo que devuelve el servidor no incluye lo que sigue en la bandeja de salida: se suma aca para
+// que un refetch a mitad de la cola no borre de la pantalla lo recien registrado.
 const getEntrenoActivoOrNull = async ({ client }: { client: QueryClient }) => {
-  const actual = client.getQueryData<EntrenoFuerzaSerieResponse | null>(
-    queryKeys.entrenamientos.fuerzaActivo,
-  )
-
-  if (actual?.sync_error) {
-    return actual
-  }
+  let delServidor: EntrenoFuerzaSerieResponse | null = null
 
   try {
-    return await EntrenamientosAPI.getEntrenoFuerzaActivo()
+    delServidor = await EntrenamientosAPI.getEntrenoFuerzaActivo()
   } catch (err) {
-    if (err instanceof AxiosError && err.response?.status === 404) {
-      return null
+    if (!(err instanceof AxiosError && err.response?.status === 404)) {
+      throw err
     }
-    throw err
   }
+
+  return aplicarCola(client, delServidor) ?? null
 }
 
 const useEntrenamientosState = () => {
@@ -80,9 +77,7 @@ const useEntrenamientosState = () => {
     queryFn: getEntrenoActivoOrNull,
     staleTime: THIRTY_SECONDS,
     refetchOnWindowFocus: false,
-    // Un entreno abierto offline se sincroniza via la mutation (onSuccess/onSettled
-    // invalidan esta key a proposito); un refetch automatico al reconectar podria pisar
-    // un sync_error todavia sin resolver antes de que el usuario lo vea.
+    // Al reconectar lo refresca la propia cola a medida que envia (onSettled).
     refetchOnReconnect: false,
     meta: persistMeta,
   })
@@ -149,6 +144,30 @@ const useEntrenamientosState = () => {
     onSuccess: () => invalidate(queryKeys.entrenamientos.fuerzaActivo),
   })
 
+  // Cuenta solo mientras el formulario espera la respuesta. No se usa `isPending` de las
+  // mutaciones: sin red siguen pendientes por minutos y bloquearian el formulario.
+  const [enviando, setEnviando] = useState(0)
+  const registrar = async <TData, TVariables>(
+    mutation: Parameters<typeof runEntrenoActivoAction<TData, TVariables>>[0],
+    variables: TVariables,
+  ) => {
+    setEnviando((actual) => actual + 1)
+    try {
+      return await runEntrenoActivoAction(
+        mutation,
+        variables,
+        pendientesDe(queryClient).length > 0,
+      )
+    } finally {
+      setEnviando((actual) => actual - 1)
+    }
+  }
+  // Con que se abrio el entreno en curso: las series y el cierre viajan con esa clave.
+  const claveEntreno = () =>
+    queryClient.getQueryData<EntrenoFuerzaSerieResponse | null>(
+      queryKeys.entrenamientos.fuerzaActivo,
+    )?.client_request_id ?? undefined
+
   const fetchResumen = useCallback(() =>
     invalidate(
       queryKeys.entrenamientos.gimnasiosRoot,
@@ -185,6 +204,20 @@ const useEntrenamientosState = () => {
       gcTime: ONE_WEEK,
       meta: persistMeta,
     }), [queryClient])
+
+  // El catalogo se baja al entrar al modulo y no recien al abrir el entreno: si ahi ya no hay
+  // senal, sin catalogo no se puede elegir ejercicio. Dura un dia en el dispositivo.
+  useEffect(() => {
+    // Directo al cache y no con fetchEjercicios, que ademas cambia el filtro en pantalla.
+    void queryClient.prefetchQuery({
+      queryKey: queryKeys.entrenamientos.ejercicios(),
+      queryFn: () => EntrenamientosAPI.getEjercicios(),
+      staleTime: ONE_DAY,
+      gcTime: ONE_WEEK,
+      meta: persistMeta,
+    })
+    fetchMusculos().catch(() => undefined)
+  }, [queryClient, fetchMusculos])
 
   const fetchEntrenosFuerza = useCallback(() =>
     queryClient.fetchQuery({
@@ -231,11 +264,7 @@ const useEntrenamientosState = () => {
       gimnasioCreateMutation.isPending ||
       gimnasioUpdateMutation.isPending ||
       gimnasioDeleteMutation.isPending ||
-      // Pausada offline: no cuenta como "enviando" o el formulario queda bloqueado hasta
-      // reconectar aunque la operacion ya haya quedado confirmada en cola.
-      (entrenoCreateMutation.isPending && !entrenoCreateMutation.isPaused) ||
-      (entrenoCloseMutation.isPending && !entrenoCloseMutation.isPaused) ||
-      (serieCreateMutation.isPending && !serieCreateMutation.isPaused) ||
+      enviando > 0 ||
       serieUpdateMutation.isPending ||
       serieDeleteMutation.isPending,
     error: error ? getFriendlyErrorMessage(error) : null,
@@ -252,22 +281,37 @@ const useEntrenamientosState = () => {
       runOnlineOnlyAction(() => gimnasioUpdateMutation.mutateAsync({ idGimnasio, payload })),
     eliminarGimnasio: (idGimnasio: number) =>
       runOnlineOnlyAction(() => gimnasioDeleteMutation.mutateAsync(idGimnasio)),
-    // Sin conexion la hora viaja con el alta: la cola puede salir horas despues y el
-    // backend, si no, registraria la hora en que sincronizo y no la del entreno.
-    iniciarEntrenoFuerza: (payload: EntrenoFuerzaCreate) =>
-      runEntrenoActivoAction(
-        entrenoCreateMutation,
-        isAppOffline() ? { ...payload, inicio_at: new Date().toISOString() } : payload,
-      ),
+    // La hora viaja siempre con el alta: la cola puede salir horas despues y el backend,
+    // si no, registraria la hora en que sincronizo y no la del entreno. No basta con
+    // mandarla solo offline: con wifi sin internet real el telefono se cree conectado.
+    // El backend la acota (nunca en el futuro), asi que un reloj desfasado no rompe nada.
+    iniciarEntrenoFuerza: async (payload: EntrenoFuerzaCreate) => {
+      const clientRequestId = payload.client_request_id ?? randomUUID()
+      const resultado = await registrar(entrenoCreateMutation, {
+        ...payload,
+        client_request_id: clientRequestId,
+        inicio_at: payload.inicio_at ?? new Date().toISOString(),
+      })
+      // Rechazado al tiro y con el formulario a la vista: no hay series que cuidar, asi que
+      // no queda un entreno a medias.
+      if (!resultado.ok) {
+        descartarEntreno(queryClient, clientRequestId)
+      }
+      return resultado
+    },
     // La clave se genera acá porque este es el único llamador y no arma un payload propio:
     // así el componente que confirma el cierre no cambia.
     cerrarEntrenoFuerzaActivo: () =>
-      runEntrenoActivoAction(entrenoCloseMutation, {
+      registrar(entrenoCloseMutation, {
         client_request_id: randomUUID(),
-        ...(isAppOffline() ? { fin_at: new Date().toISOString() } : {}),
+        entreno_client_request_id: claveEntreno(),
+        fin_at: new Date().toISOString(),
       }),
     agregarSerieFuerza: async (payload: SerieFuerzaCreate) => {
-      const resultado = await runEntrenoActivoAction(serieCreateMutation, payload)
+      const resultado = await registrar(serieCreateMutation, {
+        ...payload,
+        entreno_client_request_id: payload.entreno_client_request_id ?? claveEntreno(),
+      })
       // Con conexion el error ya se muestra en el formulario, que conserva los valores
       // para volver a enviarla: no hace falta ademas dejarla en la bandeja.
       if (!resultado.ok) {
@@ -277,7 +321,7 @@ const useEntrenamientosState = () => {
     },
     // Desde la bandeja de no sincronizadas: si vuelve a fallar tiene que quedarse ahi.
     reintentarSerieFuerza: (payload: SerieFuerzaCreate) =>
-      runEntrenoActivoAction(serieCreateMutation, payload),
+      registrar(serieCreateMutation, payload),
     editarSerieFuerza: (idFuerzaDetalle: number, payload: SerieFuerzaPatch) =>
       runOnlineOnlyAction(() => serieUpdateMutation.mutateAsync({ idFuerzaDetalle, payload })),
     eliminarSerieFuerza: (idFuerzaDetalle: number) =>

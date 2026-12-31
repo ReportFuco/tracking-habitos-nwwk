@@ -71,9 +71,9 @@ export function EntrenoFuerzaFormCard() {
 
     if (result.ok) {
       setForm(initialForm)
-      toast.success(result.queued ? "Entrenamiento guardado sin conexion" : "Entrenamiento activo", {
+      toast.success(result.queued ? "Entrenamiento guardado en el teléfono" : "Entrenamiento activo", {
         description: result.queued
-          ? "Ya podes registrar series; se sincronizara solo al recuperar internet."
+          ? "Ya puedes registrar series; se sube solo cuando haya buena señal."
           : "La sesion ya quedo abierta para registrar series.",
       })
       router.push("/app/entrenamientos/activo")

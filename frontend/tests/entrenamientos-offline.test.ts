@@ -14,6 +14,7 @@ vi.mock("@/modules/entrenamientos/api/entrenamientos.api", () => ({
   },
 }))
 
+import { restaurarCola } from "@/lib/bandeja-salida"
 import { queryKeys } from "@/lib/query-keys"
 import {
   QUERY_CACHE_SCHEMA_VERSION,
@@ -125,6 +126,7 @@ beforeEach(() => {
 afterEach(async () => {
   onlineManager.setOnline(true)
   await clearPersistedQueryCache()
+  window.localStorage.clear()
 })
 
 describe("cola offline de abrir entrenamiento", () => {
@@ -216,8 +218,7 @@ describe("cola offline de abrir entrenamiento", () => {
       buster: QUERY_CACHE_SCHEMA_VERSION,
       dehydrateOptions: {
         shouldDehydrateQuery: (query) => query.meta?.persist === true,
-        shouldDehydrateMutation: (mutation) =>
-          mutation.options.scope?.id === ENTRENO_ACTIVO_SCOPE_ID,
+        shouldDehydrateMutation: () => false,
       },
     })
 
@@ -233,6 +234,7 @@ describe("cola offline de abrir entrenamiento", () => {
       buster: QUERY_CACHE_SCHEMA_VERSION,
       maxAge: ONE_WEEK,
     })
+    void restaurarCola(recargado)
 
     const activoRestaurado = recargado.getQueryData<EntrenoFuerzaSerieResponse>(ACTIVO_KEY)
     expect(activoRestaurado?.nombre_gimnasio).toBe("Sport Life")
@@ -250,6 +252,7 @@ describe("cola offline de abrir entrenamiento", () => {
 
     onlineManager.setOnline(true)
     await recargado.resumePausedMutations()
+    await settle()
 
     expect(EntrenamientosAPI.createEntrenoFuerza).toHaveBeenCalledTimes(1)
     expect(recargado.getQueryData<EntrenoFuerzaSerieResponse>(ACTIVO_KEY)?.id_entrenamiento_fuerza).toBe(
@@ -359,8 +362,7 @@ describe("cola offline del entreno activo", () => {
       buster: QUERY_CACHE_SCHEMA_VERSION,
       dehydrateOptions: {
         shouldDehydrateQuery: (query) => query.meta?.persist === true,
-        shouldDehydrateMutation: (mutation) =>
-          mutation.options.scope?.id === ENTRENO_ACTIVO_SCOPE_ID,
+        shouldDehydrateMutation: () => false,
       },
     })
 
@@ -380,6 +382,7 @@ describe("cola offline del entreno activo", () => {
       buster: QUERY_CACHE_SCHEMA_VERSION,
       maxAge: ONE_WEEK,
     })
+    void restaurarCola(recargado)
 
     expect(seriesDe(recargado)).toHaveLength(3)
     expect(recargado.getMutationCache().getAll().filter((m) => m.state.isPaused)).toHaveLength(3)
@@ -401,8 +404,85 @@ describe("cola offline del entreno activo", () => {
 
     onlineManager.setOnline(true)
     await recargado.resumePausedMutations()
+    await settle()
 
     expect(enviadas).toEqual([8, 10, 12])
+  })
+
+  it("migra la cola de una version anterior y reenvia la serie que quedo en vuelo", async () => {
+    const persister = createQueryPersister()
+    const queryClient = crearClient()
+    const unsubscribe = persistQueryClientSubscribe({
+      queryClient,
+      persister,
+      buster: QUERY_CACHE_SCHEMA_VERSION,
+      dehydrateOptions: {
+        shouldDehydrateQuery: (query) => query.meta?.persist === true,
+        shouldDehydrateMutation: (mutation) =>
+          mutation.options.scope?.id === ENTRENO_ACTIVO_SCOPE_ID,
+      },
+    })
+
+    await sembrarEntrenoActivo(queryClient)
+    // Wifi del gimnasio sin internet real: el telefono se cree conectado, la primera serie
+    // sale y la respuesta nunca llega. iOS suspende la app con esa peticion en vuelo.
+    vi.mocked(EntrenamientosAPI.createSerieFuerza).mockImplementation(() => new Promise(() => {}))
+    void encolarSerie(queryClient, { ...serie(8), client_request_id: "s8" })
+    void encolarSerie(queryClient, { ...serie(10), client_request_id: "s10" })
+    void queryClient
+      .getMutationCache()
+      .build(queryClient, { mutationKey: entrenamientosMutationKeys.entrenoClose })
+      .execute({ client_request_id: "55555555-5555-4555-8555-555555555555" })
+      .catch(() => undefined)
+    await esperarEscritura()
+    unsubscribe()
+    // Version anterior de la app: la cola solo existia dentro del cache de TanStack.
+    window.localStorage.clear()
+
+    const recargado = crearClient()
+    await persistQueryClientRestore({
+      queryClient: recargado,
+      persister,
+      buster: QUERY_CACHE_SCHEMA_VERSION,
+      maxAge: ONE_WEEK,
+    })
+
+    const enVuelo = recargado
+      .getMutationCache()
+      .getAll()
+      .filter((mutation) => mutation.state.status === "pending" && !mutation.state.isPaused)
+    expect(enVuelo).toHaveLength(1)
+
+    const enviadas: string[] = []
+    vi.mocked(EntrenamientosAPI.createSerieFuerza).mockImplementation(async (payload) => {
+      enviadas.push(`serie ${payload.repeticiones}`)
+      return {
+        id_fuerza_detalle: payload.repeticiones,
+        es_calentamiento: payload.es_calentamiento,
+        cantidad_peso: payload.cantidad_peso,
+        repeticiones: payload.repeticiones,
+      }
+    })
+    vi.mocked(EntrenamientosAPI.closeEntrenoFuerzaActivo).mockImplementation(async () => {
+      enviadas.push("cierre")
+      return {
+        id_entrenamiento: 1,
+        id_entrenamiento_fuerza: 7,
+        estado: "cerrado",
+        inicio_at: "2026-07-28T10:00:00",
+        fin_at: "2026-07-28T11:00:00",
+      }
+    })
+
+    // Solo reanudar las pausadas no alcanza: la que quedo en vuelo bloquea el scope, asi
+    // que esa promesa no resuelve nunca y no se espera.
+    void recargado.resumePausedMutations()
+    await settle()
+    expect(enviadas).toEqual([])
+
+    await restaurarCola(recargado)
+
+    expect(enviadas).toEqual(["serie 8", "serie 10", "cierre"])
   })
 
   it("no persiste mutaciones de otros modulos", async () => {

@@ -23,6 +23,9 @@ class SerieFuerzaResponse(BaseModel):
     url_imagen: str | None = None
     url_animacion: str | None = None
 
+    # Permite al cliente reconocer una serie que ya llego aunque se perdiera la respuesta.
+    client_request_id: UUID | None = None
+
     model_config = ConfigDict(from_attributes=True)
 
     @model_validator(mode="before")
@@ -59,6 +62,15 @@ class SerieFuerzaCreate(BaseModel):
     # clave el reintento devuelve la serie ya creada en vez de duplicarla.
     client_request_id: UUID | None = Field(
         None, description="Identificador generado por el cliente para reintentos seguros."
+    )
+    # Sin esto la solicitud se aplica "al entreno activo", y una cola offline que sale tarde
+    # puede encontrarse con otro entreno abierto (o con ninguno).
+    entreno_client_request_id: UUID | None = Field(
+        None,
+        description=(
+            "client_request_id con el que se abrió el entreno al que pertenece. Si no se "
+            "envía se usa el entreno activo."
+        ),
     )
 
 
